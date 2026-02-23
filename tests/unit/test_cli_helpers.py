@@ -16,9 +16,7 @@ class TestCLIHelpers:
         from hugo_template_dependencies.cli import analyze
 
         # Create temporary files
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".json", delete=False
-        ) as output_file:
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as output_file:
             output_path = Path(output_file.name)
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -81,11 +79,10 @@ class TestCLIHelpers:
 </html>""")
 
             # Run analysis without output file (should go to stdout)
-            # Note: typer.Option with None default accepts None at runtime despite type hint
             analyze(
                 project_path=temp_project,
                 format="json",
-                output_file=None,  # type: ignore[arg-type]
+                output_file=None,
                 include_modules=False,
                 show_progress=False,
                 less_verbose=False,
@@ -124,7 +121,7 @@ class TestCLIHelpers:
             analyze(
                 project_path=temp_project,
                 format="json",
-                output_file=None,  # type: ignore[arg-type]
+                output_file=None,
                 include_modules=False,
                 show_progress=False,
                 less_verbose=False,
@@ -168,7 +165,7 @@ class TestCLIHelpers:
             analyze(
                 project_path=temp_project,
                 format="mermaid",
-                output_file=None,  # type: ignore[arg-type]
+                output_file=None,
                 include_modules=False,
                 show_progress=False,
                 less_verbose=False,
@@ -215,9 +212,7 @@ class TestCLIHelpers:
             from hugo_template_dependencies.cli import analyze
 
             # Use file output to avoid stdout capture complexity
-            with tempfile.NamedTemporaryFile(
-                mode="w", suffix=".json", delete=False
-            ) as output_file:
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as output_file:
                 output_path = Path(output_file.name)
 
             try:

@@ -86,11 +86,22 @@ def _build_partial_lookup(parsed_templates: dict, project_path: Path) -> dict:
             # Store as: "calendar_icon.html"
             lookup[path.name] = template
 
+            # Store as: "calendar_icon" (without .html extension)
+            # Hugo supports both {{ partial "icon.html" }} and {{ partial "icon" }}
+            if path.name.endswith(".html"):
+                name_without_ext = path.name[:-5]  # Remove '.html'
+                lookup[name_without_ext] = template
+
             # Store as: "partials/subdir/name.html" for nested partials
             if len(relative_path.parts) > 2:  # noqa: PLR2004 needs_refactoring
                 # e.g., "_partials/recurrence/debug_output.html" -> "recurrence/debug_output.html"
                 subpath = Path(*relative_path.parts[1:])
                 lookup[str(subpath)] = template
+
+                # Also store nested partial without .html extension
+                if str(subpath).endswith(".html"):
+                    subpath_without_ext = str(subpath)[:-5]  # Remove '.html'
+                    lookup[subpath_without_ext] = template
 
     return lookup
 
@@ -134,7 +145,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
         help="Output format: tree, json, dot, mermaid",
         show_default=True,
     ),
-    output_file: Path = typer.Option(
+    output_file: Path | None = typer.Option(
         None,
         "--output-file",
         "-o",
@@ -202,9 +213,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
     # When using -o flag: status messages to stdout, content to file
     # When not using -o flag: status messages to stderr, content to stdout
     if output_file:
-        status_console = (
-            console  # Use regular console (stdout) when writing content to file
-        )
+        status_console = console  # Use regular console (stdout) when writing content to file
     else:
         status_console = Console(
             file=sys.stderr,
@@ -501,10 +510,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             target_parts = target_name.split("/")
                                             block_parts = block_name.split("/")
                                             if len(target_parts) <= len(block_parts):
-                                                if (
-                                                    target_parts
-                                                    == block_parts[-len(target_parts) :]
-                                                ):
+                                                if target_parts == block_parts[-len(target_parts) :]:
                                                     graph.add_include_dependency(
                                                         source=parsed,
                                                         target=block_template,
@@ -534,8 +540,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             if builtin_template.category == "partials"
                                             else (
                                                 TemplateType.SHORTCODE
-                                                if builtin_template.category
-                                                == "shortcodes"
+                                                if builtin_template.category == "shortcodes"
                                                 else TemplateType.TEMPLATE
                                             )
                                         )
@@ -711,10 +716,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             target_parts = target_name.split("/")
                                             block_parts = block_name.split("/")
                                             if len(target_parts) <= len(block_parts):
-                                                if (
-                                                    target_parts
-                                                    == block_parts[-len(target_parts) :]
-                                                ):
+                                                if target_parts == block_parts[-len(target_parts) :]:
                                                     graph.add_include_dependency(
                                                         source=parsed,
                                                         target=block_template,
@@ -736,8 +738,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             if builtin_template.category == "partials"
                                             else (
                                                 TemplateType.SHORTCODE
-                                                if builtin_template.category
-                                                == "shortcodes"
+                                                if builtin_template.category == "shortcodes"
                                                 else TemplateType.TEMPLATE
                                             )
                                         )

@@ -221,11 +221,7 @@ class HugoConfigParser:
 
             # Extract module basename from original path
             # e.g., github.com/finkregh/hugo-theme-component-ical -> hugo-theme-component-ical
-            module_basename = (
-                module_path_str.split("/")[-1]
-                if "/" in module_path_str
-                else module_path_str
-            )
+            module_basename = module_path_str.split("/")[-1] if "/" in module_path_str else module_path_str
 
             # Hugo's replacement format: append module basename to replacement path
             # e.g., ../../.. + hugo-theme-component-ical = ../../../hugo-theme-component-ical
@@ -290,9 +286,7 @@ class HugoConfigParser:
                 if replacement_value == module_path_str:
                     # Found reverse match: extract basename from original_path
                     reverse_replacement_basename = (
-                        original_path.split("/")[-1]
-                        if "/" in original_path
-                        else original_path
+                        original_path.split("/")[-1] if "/" in original_path else original_path
                     )
                     logger.debug(
                         f"  Found reverse replacement: {module_path_str} <- {original_path} (basename: {reverse_replacement_basename})",  # noqa: E501
@@ -438,9 +432,7 @@ class HugoConfigParser:
 
                 # Try base version in hierarchical format
                 if base_version != version:
-                    hierarchical_base = (
-                        cache_base / domain / f"{module_name}@{base_version}"
-                    )
+                    hierarchical_base = cache_base / domain / f"{module_name}@{base_version}"
                     if hierarchical_base.exists():
                         logger.debug(
                             f"  ✓ Found (hierarchical, base version): {hierarchical_base}",
@@ -650,3 +642,54 @@ class HugoConfigParser:
                 warnings.append(f"Import {i}: missing version for '{path}'")
 
         return warnings
+
+    def extract_themes(self, config: dict[str, Any]) -> list[str]:
+        """Extract active themes from Hugo configuration.
+
+        Returns themes in priority order (first = highest priority).
+        Handles both single theme (string) and multiple themes (array).
+
+        Args:
+            config: Parsed Hugo configuration dictionary
+
+        Returns:
+            List of theme names in priority order, empty list if no themes
+
+        """
+        themes = []
+
+        # Check for theme configuration
+        if "theme" in config:
+            theme_config = config["theme"]
+
+            # Handle single theme (string) or multiple themes (array)
+            if isinstance(theme_config, str):
+                themes = [theme_config]
+            elif isinstance(theme_config, list):
+                themes = theme_config[:]  # Copy to avoid mutation
+            else:
+                logger.warning(f"Unexpected theme config type: {type(theme_config)}")
+
+        logger.debug(f"Extracted themes: {themes}")
+        return themes
+
+    def get_themes_dir(self, config: dict[str, Any]) -> str:
+        """Extract themes directory from Hugo configuration.
+
+        Args:
+            config: Parsed Hugo configuration dictionary
+
+        Returns:
+            Themes directory path, defaults to 'themes' if not specified
+
+        """
+        themes_dir = "themes"  # Hugo default
+
+        # Check for themesdir configuration
+        if "themesdir" in config:
+            themes_dir = config["themesdir"]
+        elif "themesDir" in config:
+            themes_dir = config["themesDir"]
+
+        logger.debug(f"Themes directory: {themes_dir}")
+        return themes_dir
