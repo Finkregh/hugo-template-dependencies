@@ -13,6 +13,8 @@ from typing import Any
 
 import toml
 
+from hugo_template_dependencies.error_handling import HugoCommandError
+
 logger = logging.getLogger(__name__)
 
 
@@ -58,15 +60,35 @@ class HugoConfigParser:
             # Parse TOML output
             return toml.loads(result.stdout)
 
-        except subprocess.TimeoutExpired:
-            error_msg = "hugo config command timed out after 30 seconds"
-            raise ValueError(error_msg)
-        except FileNotFoundError:
-            error_msg = "hugo command not found. Please ensure Hugo is installed."
-            raise ValueError(error_msg)
+        except subprocess.CalledProcessError as e:
+            context = {
+                "command": e.cmd,
+                "returncode": e.returncode,
+                "stdout": e.stdout,
+                "stderr": e.stderr,
+            }
+            raise HugoCommandError(
+                message="Hugo config command failed",
+                command=e.cmd,
+                context=context,
+            ) from e
+        except subprocess.TimeoutExpired as e:
+            raise HugoCommandError(
+                message="Hugo config command timed out after 30 seconds",
+                command=["hugo", "config"],
+            ) from e
+        except FileNotFoundError as e:
+            raise HugoCommandError(
+                message="Hugo command not found. Please ensure Hugo is installed and accessible in PATH.",
+                command=["hugo", "config"],
+            ) from e
         except Exception as e:
-            error_msg = f"Error parsing Hugo config: {e}"
-            raise ValueError(error_msg) from e
+            context = {"original_error": str(e), "error_type": type(e).__name__}
+            raise HugoCommandError(
+                message=f"Unexpected error running Hugo config: {e}",
+                command=["hugo", "config"],
+                context=context,
+            ) from e
 
     def extract_module_imports(self, config: dict[str, Any]) -> list[dict[str, Any]]:
         """Extract module imports from Hugo configuration.
@@ -127,7 +149,7 @@ class HugoConfigParser:
                         original = parts[0].strip()
                         replaced = parts[1].strip()
                         replacements[original] = replaced
-                        logger.debug(f"Found replacement: {original} -> {replaced}")
+                        logger.debug("Found replacement: %s -> %s", original, replaced)
 
         return replacements
 
@@ -148,13 +170,13 @@ class HugoConfigParser:
         if "cachedir" in config:
             cachedir_path = config["cachedir"]
             cache_path = Path(cachedir_path).expanduser()
-            logger.debug(f"Using explicit cachedir from config: {cache_path}")
+            logger.debug("Using explicit cachedir from config: %s", cache_path)
             return cache_path
 
         if "cacheDir" in config:
             cachedir_path = config["cacheDir"]
             cache_path = Path(cachedir_path).expanduser()
-            logger.debug(f"Using explicit cacheDir from config: {cache_path}")
+            logger.debug("Using explicit cacheDir from config: %s", cache_path)
             return cache_path
 
         # Check nested caches config
@@ -163,12 +185,12 @@ class HugoConfigParser:
             if "cachedir" in caches_config:
                 cachedir_path = caches_config["cachedir"]
                 cache_path = Path(cachedir_path).expanduser()
-                logger.debug(f"Using cachedir from caches config: {cache_path}")
+                logger.debug("Using cachedir from caches config: %s", cache_path)
                 return cache_path
 
         # Default Hugo cache location
         default_cache = Path.home() / "Library" / "Caches" / "hugo_cache"
-        logger.debug(f"Using default Hugo cache location: {default_cache}")
+        logger.debug("Using default Hugo cache location: %s", default_cache)
         return default_cache
 
     def resolve_module_path(  # noqa: PLR0912, PLR0915, PLR0911
@@ -208,7 +230,9 @@ class HugoConfigParser:
         replacements = replacements or {}
 
         logger.debug(
-            f"Resolving module: {module_path_str} (version: {version or 'none'})",
+            "Resolving module: %s (version: %s)",
+            module_path_str,
+            version or "none",
         )
 
         # Check if this module has a replacement
@@ -216,7 +240,9 @@ class HugoConfigParser:
 
         if replacement_path:
             logger.debug(
-                f"  Found replacement: {module_path_str} -> {replacement_path}",
+                "  Found replacement: %s -> %s",
+                module_path_str,
+                replacement_path,
             )
 
             # Extract module basename from original path
@@ -227,32 +253,37 @@ class HugoConfigParser:
             # e.g., ../../.. + hugo-theme-component-ical = ../../../hugo-theme-component-ical
             full_replacement_path = f"{replacement_path}/{module_basename}"
             logger.debug(
-                f"  Full replacement path (with basename): {full_replacement_path}",
+                "  Full replacement path (with basename): %s",
+                full_replacement_path,
             )
 
             # Try as relative path (without version)
             relative_path = Path(full_replacement_path)
             if not relative_path.is_absolute():
                 resolved_path = (project_path / relative_path).resolve()
-                logger.debug(f"  Trying replacement as relative path: {resolved_path}")
+                logger.debug("  Trying replacement as relative path: %s", resolved_path)
 
                 if resolved_path.exists():
                     logger.debug(
-                        f"  ✓ Resolved via replacement (relative): {resolved_path}",
+                        "  ✓ Resolved via replacement (relative): %s",
+                        resolved_path,
                     )
                     return resolved_path
                 logger.debug(
-                    f"  ✗ Replacement relative path does not exist: {resolved_path}",
+                    "  ✗ Replacement relative path does not exist: %s",
+                    resolved_path,
                 )
 
                 # Also try without the basename appended (some configs might use full path in replacement)
                 fallback_resolved = (project_path / replacement_path).resolve()
                 logger.debug(
-                    f"  Trying fallback without basename: {fallback_resolved}",
+                    "  Trying fallback without basename: %s",
+                    fallback_resolved,
                 )
                 if fallback_resolved.exists():
                     logger.debug(
-                        f"  ✓ Resolved via replacement fallback: {fallback_resolved}",
+                        "  ✓ Resolved via replacement fallback: %s",
+                        fallback_resolved,
                     )
                     return fallback_resolved
 
@@ -264,14 +295,16 @@ class HugoConfigParser:
                     cachedir=cachedir,
                 )
                 if cache_path:
-                    logger.debug(f"  ✓ Resolved replacement from cache: {cache_path}")
+                    logger.debug("  ✓ Resolved replacement from cache: %s", cache_path)
                     return cache_path
                 logger.debug("  ✗ Replacement not found in cache")
 
             # Replacement failed - fall through to regular module resolution
-            logger.debug(
-                f"Replacement not resolved locally or in cache: {module_path_str} -> {replacement_path}. Attempting regular resolution.",  # noqa: E501
-            )
+        logger.debug(
+            "Replacement not resolved locally or in cache: %s -> %s. Attempting regular resolution.",
+            module_path_str,
+            replacement_path,
+        )
 
         # No replacement - handle as regular module
         # Check if it's a local relative path
@@ -289,39 +322,46 @@ class HugoConfigParser:
                         original_path.split("/")[-1] if "/" in original_path else original_path
                     )
                     logger.debug(
-                        f"  Found reverse replacement: {module_path_str} <- {original_path} (basename: {reverse_replacement_basename})",  # noqa: E501
+                        "  Found reverse replacement: %s <- %s (basename: %s)",
+                        module_path_str,
+                        original_path,
+                        reverse_replacement_basename,
                     )
                     break
 
             if reverse_replacement_basename:
                 # Append basename to local path
                 full_local_path = f"{module_path_str}/{reverse_replacement_basename}"
-                logger.debug(f"  Trying local path with basename: {full_local_path}")
+                logger.debug("  Trying local path with basename: %s", full_local_path)
                 resolved_with_basename = (project_path / full_local_path).resolve()
 
                 if resolved_with_basename.exists():
                     logger.debug(
-                        f"  ✓ Resolved local with basename: {resolved_with_basename}",
+                        "  ✓ Resolved local with basename: %s",
+                        resolved_with_basename,
                     )
                     return resolved_with_basename
-                logger.debug(
-                    f"  ✗ Local path with basename does not exist: {resolved_with_basename}",
-                )
+                else:
+                    logger.debug(
+                        "  ✗ Local path with basename does not exist: %s",
+                        resolved_with_basename,
+                    )
 
             # Try original path without basename
             resolved_path = (project_path / module_path).resolve()
-            logger.debug(f"  Trying as local relative path: {resolved_path}")
+            logger.debug("  Trying as local relative path: %s", resolved_path)
 
             if resolved_path.exists():
-                logger.debug(f"  ✓ Resolved as local module: {resolved_path}")
+                logger.debug("  ✓ Resolved as local module: %s", resolved_path)
                 return resolved_path
-            logger.debug(f"  ✗ Local path does not exist: {resolved_path}")
+            logger.debug("  ✗ Local path does not exist: %s", resolved_path)
             return None
 
         # Remote module - must use cachedir
         if not cachedir:
             logger.warning(
-                f"Cannot resolve remote module {module_path_str} without cachedir",
+                "Cannot resolve remote module %s without cachedir",
+                module_path_str,
             )
             return None
 
@@ -329,19 +369,21 @@ class HugoConfigParser:
         if version:
             cache_path = self._resolve_from_cache(module_path_str, version, cachedir)
             if cache_path:
-                logger.debug(f"  ✓ Resolved from cache (exact version): {cache_path}")
+                logger.debug("  ✓ Resolved from cache (exact version): %s", cache_path)
                 return cache_path
             logger.warning(
-                f"  ✗ Module not found in cache: {module_path_str}@{version}",
+                "  ✗ Module not found in cache: %s@%s",
+                module_path_str,
+                version,
             )
             return None
 
         # No version specified - find latest
         cache_path = self._find_latest_in_cache(module_path_str, cachedir)
         if cache_path:
-            logger.debug(f"  ✓ Resolved from cache (latest): {cache_path}")
+            logger.debug("  ✓ Resolved from cache (latest): %s", cache_path)
             return cache_path
-        logger.warning(f"  ✗ Module not found in cache: {module_path_str}")
+        logger.warning("  ✗ Module not found in cache: %s", module_path_str)
         return None
 
     def _is_remote_module(self, module_path: str) -> bool:
@@ -399,13 +441,13 @@ class HugoConfigParser:
             cache_base = cachedir / "modules" / "filecache" / "modules" / "pkg" / "mod"
 
         if not cache_base.exists():
-            logger.debug(f"  Cache base does not exist: {cache_base}")
+            logger.debug("  Cache base does not exist: %s", cache_base)
             return None
 
         # Try exact version match in flat format
         flat_path = cache_base / f"{module_path}@{version}"
         if flat_path.exists():
-            logger.debug(f"  ✓ Found (flat format): {flat_path}")
+            logger.debug("  ✓ Found (flat format): %s", flat_path)
             return flat_path
 
         # Try without version suffix (e.g., v1.0.0+vendor -> v1.0.0)
@@ -413,7 +455,7 @@ class HugoConfigParser:
         if base_version != version:
             flat_base_path = cache_base / f"{module_path}@{base_version}"
             if flat_base_path.exists():
-                logger.debug(f"  ✓ Found (flat format, base version): {flat_base_path}")
+                logger.debug("  ✓ Found (flat format, base version): %s", flat_base_path)
                 return flat_base_path
 
         # Try hierarchical format (domain/module@version)
@@ -426,7 +468,8 @@ class HugoConfigParser:
                 hierarchical_path = cache_base / domain / f"{module_name}@{version}"
                 if hierarchical_path.exists():
                     logger.debug(
-                        f"  ✓ Found (hierarchical format): {hierarchical_path}",
+                        "  ✓ Found (hierarchical format): %s",
+                        hierarchical_path,
                     )
                     return hierarchical_path
 
@@ -435,7 +478,8 @@ class HugoConfigParser:
                     hierarchical_base = cache_base / domain / f"{module_name}@{base_version}"
                     if hierarchical_base.exists():
                         logger.debug(
-                            f"  ✓ Found (hierarchical, base version): {hierarchical_base}",
+                            "  ✓ Found (hierarchical, base version): %s",
+                            hierarchical_base,
                         )
                         return hierarchical_base
 
@@ -464,7 +508,7 @@ class HugoConfigParser:
             cache_base = cachedir / "modules" / "filecache" / "modules" / "pkg" / "mod"
 
         if not cache_base.exists():
-            logger.debug(f"  Cache base does not exist: {cache_base}")
+            logger.debug("  Cache base does not exist: %s", cache_base)
             return None
 
         return self._scan_cache_for_module(
@@ -495,9 +539,11 @@ class HugoConfigParser:
 
         """
         logger.debug(
-            f"Scanning cache for module: {module_path_str} (version: {preferred_version or 'any'})",
+            "Scanning cache for module: %s (version: %s)",
+            module_path_str,
+            preferred_version or "any",
         )
-        logger.debug(f"Cache base directory: {cache_base}")
+        logger.debug("Cache base directory: %s", cache_base)
 
         matching_dirs = []
 
@@ -506,7 +552,9 @@ class HugoConfigParser:
         try:
             all_entries = list(cache_base.iterdir())
             logger.debug(
-                f"Scanning {len(all_entries)} cache entries for module: {module_path_str}",
+                "Scanning %s cache entries for module: %s",
+                len(all_entries),
+                module_path_str,
             )
 
             for entry in all_entries:
@@ -515,7 +563,7 @@ class HugoConfigParser:
 
                 # Check flat format: full/path@version
                 if entry.name.startswith(f"{module_path_str}@"):
-                    logger.debug(f"  ✓ Found flat format match: {entry.name}")
+                    logger.debug("  ✓ Found flat format match: %s", entry.name)
                     matching_dirs.append(entry)
                     continue
 
@@ -527,7 +575,7 @@ class HugoConfigParser:
 
                     # If this entry is the domain directory
                     if entry.name == domain and module_name:
-                        logger.debug(f"  ✓ Found domain directory: {entry.name}")
+                        logger.debug("  ✓ Found domain directory: %s", entry.name)
                         # Recursively search for module@version directories
                         # Hugo cache can be deeply nested: github.com/org/subdir/module@version
                         try:
@@ -539,7 +587,9 @@ class HugoConfigParser:
                             for match in entry.rglob(f"{module_basename}@*"):
                                 if match.is_dir():
                                     logger.debug(
-                                        f"    ✓ Found hierarchical match: {match.relative_to(cache_base)}",
+                                        "  ✓ Found hierarchical match in domain: %s -> %s",
+                                        entry.name,
+                                        match.name,
                                     )
                                     matching_dirs.append(match)
                                     domain_matches.append(
@@ -548,22 +598,28 @@ class HugoConfigParser:
 
                             if not domain_matches:
                                 logger.debug(
-                                    f"    ✗ No matches in domain {domain} for module {module_name}",
+                                    "    ✗ No matches in domain %s for module %s",
+                                    domain,
+                                    module_name,
                                 )
                         except OSError as e:
                             logger.debug(
-                                f"    Error scanning domain directory {domain}: {e}",
+                                "    Error scanning domain directory %s: %s",
+                                domain,
+                                e,
                             )
         except OSError as e:
-            logger.warning(f"Error iterating cache directory: {e}")
+            logger.warning("Error iterating cache directory: %s", e)
             return None
 
         if not matching_dirs:
-            logger.debug(f"No matching directories found for {module_path_str}")
+            logger.debug("No matching directories found for %s", module_path_str)
             return None
 
         logger.debug(
-            f"Found {len(matching_dirs)} matching directories: {[d.name for d in matching_dirs]}",
+            "Found %s matching directories: %s",
+            len(matching_dirs),
+            [d.name for d in matching_dirs],
         )
 
         # If preferred version specified, try to find exact match
@@ -582,10 +638,11 @@ class HugoConfigParser:
 
             for dir_path in matching_dirs:
                 if dir_path.name in possible_names:
-                    logger.debug(f"Found exact version match: {dir_path}")
+                    logger.debug("Found exact version match: %s", dir_path)
                     return dir_path
             logger.debug(
-                f"No exact match for version {preferred_version}, using latest",
+                "No exact match for version %s, using latest",
+                preferred_version,
             )
 
         # No preferred version or no exact match - select latest version
@@ -602,14 +659,14 @@ class HugoConfigParser:
             sorted_dirs = sorted(matching_dirs, key=extract_version, reverse=True)
             selected = sorted_dirs[0] if sorted_dirs else None
             if selected:
-                logger.debug(f"Selected module directory: {selected}")
+                logger.debug("Selected module directory: %s", selected)
             return selected
         except (ValueError, AttributeError) as e:
-            logger.warning(f"Error sorting module versions: {e}")
+            logger.warning("Error sorting module versions: %s", e)
             # Fallback to first available if sorting fails
             fallback = matching_dirs[0] if matching_dirs else None
             if fallback:
-                logger.debug(f"Using fallback (first available): {fallback}")
+                logger.debug("Using fallback (first available): %s", fallback)
             return fallback
 
     def validate_module_imports(self, imports: list[dict[str, Any]]) -> list[str]:
@@ -668,9 +725,9 @@ class HugoConfigParser:
             elif isinstance(theme_config, list):
                 themes = theme_config[:]  # Copy to avoid mutation
             else:
-                logger.warning(f"Unexpected theme config type: {type(theme_config)}")
+                logger.warning("Unexpected theme config type: %s", type(theme_config))
 
-        logger.debug(f"Extracted themes: {themes}")
+        logger.debug("Extracted themes: %s", themes)
         return themes
 
     def get_themes_dir(self, config: dict[str, Any]) -> str:
@@ -691,5 +748,5 @@ class HugoConfigParser:
         elif "themesDir" in config:
             themes_dir = config["themesDir"]
 
-        logger.debug(f"Themes directory: {themes_dir}")
+        logger.debug("Themes directory: %s", themes_dir)
         return themes_dir

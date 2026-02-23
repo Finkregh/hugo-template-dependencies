@@ -16,7 +16,9 @@ class TestCLIHelpers:
         from hugo_template_dependencies.cli import analyze
 
         # Create temporary files
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as output_file:
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".json", delete=False
+        ) as output_file:
             output_path = Path(output_file.name)
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -212,7 +214,9 @@ class TestCLIHelpers:
             from hugo_template_dependencies.cli import analyze
 
             # Use file output to avoid stdout capture complexity
-            with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as output_file:
+            with tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", delete=False
+            ) as output_file:
                 output_path = Path(output_file.name)
 
             try:

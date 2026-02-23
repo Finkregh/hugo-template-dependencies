@@ -18,7 +18,7 @@ from .analyzer.template_discovery import TemplateDiscovery
 from .analyzer.template_parser import HugoTemplateParser
 from .builtin_templates import get_template_by_name
 from .config.parser import HugoConfigParser
-from .error_handling import ErrorHandler
+from .error_handling import ErrorHandler, HugoCommandError
 from .graph.hugo_graph import HugoDependencyGraph, HugoTemplate, TemplateType
 from .modules.resolver import HugoModuleResolver
 from .output.dot_formatter import DOTFormatter
@@ -949,6 +949,19 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
     except KeyboardInterrupt:
         status_console.print("\n[yellow]Analysis cancelled by user[/yellow]")
         raise
+    except HugoCommandError as e:
+        # Clean error display for Hugo command failures
+        status_console.print(f"\n[red]✗ Hugo Configuration Error:[/red] {e.message}")
+        if hasattr(e, "context") and e.context and "stderr" in e.context and e.context["stderr"]:
+            status_console.print(f"\n[dim]{e.context['stderr'].strip()}[/dim]")
+
+        # Show suggestions without stack trace
+        if hasattr(e, "suggestions") and e.suggestions:
+            status_console.print("\n[yellow]💡 Suggestions:[/yellow]")
+            for suggestion in e.suggestions:
+                status_console.print(f"  • {suggestion}")
+
+        raise typer.Exit(1)
     except Exception as e:
         error_handler.handle_configuration_error(
             f"Analysis failed: {e}",

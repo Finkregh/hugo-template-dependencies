@@ -277,13 +277,25 @@ BUILTIN_TEMPLATES: list[BuiltinTemplate] = [
         legacy_aliases=[],
     ),
     BuiltinTemplate(
-        name="robots.txt", path="robots.txt", category="layouts", description="Robots.txt template", legacy_aliases=[]
+        name="robots.txt",
+        path="robots.txt",
+        category="layouts",
+        description="Robots.txt template",
+        legacy_aliases=[],
     ),
     BuiltinTemplate(
-        name="rss.xml", path="rss.xml", category="layouts", description="RSS feed template", legacy_aliases=[]
+        name="rss.xml",
+        path="rss.xml",
+        category="layouts",
+        description="RSS feed template",
+        legacy_aliases=[],
     ),
     BuiltinTemplate(
-        name="sitemap.xml", path="sitemap.xml", category="layouts", description="Sitemap template", legacy_aliases=[]
+        name="sitemap.xml",
+        path="sitemap.xml",
+        category="layouts",
+        description="Sitemap template",
+        legacy_aliases=[],
     ),
     BuiltinTemplate(
         name="sitemapindex.xml",

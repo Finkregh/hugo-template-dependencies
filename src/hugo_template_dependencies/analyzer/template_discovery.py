@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from hugo_template_dependencies.analyzer.template_parser import HugoTemplateParser
 from hugo_template_dependencies.config.parser import HugoConfigParser
+from hugo_template_dependencies.error_handling import HugoCommandError
 from hugo_template_dependencies.graph.hugo_graph import HugoTemplate
 
 if TYPE_CHECKING:
@@ -61,15 +62,15 @@ class TemplateDiscovery:
         # Discover project templates (highest priority)
         project_templates = self._discover_from_layouts_dir(project_path / "layouts")
         templates.extend(project_templates)
-        logger.debug(f"Found {len(project_templates)} project templates")
+        logger.debug("Found %s project templates", len(project_templates))
 
         # Discover theme templates if enabled
         if include_themes:
             theme_templates = self._discover_theme_templates(project_path)
             templates.extend(theme_templates)
-            logger.debug(f"Found {len(theme_templates)} theme templates")
+            logger.debug("Found %s theme templates", len(theme_templates))
 
-        logger.debug(f"Total templates discovered: {len(templates)}")
+        logger.debug("Total templates discovered: %s", len(templates))
         return templates
 
     def _discover_theme_templates(self, project_path: Path) -> list[HugoTemplate]:
@@ -93,19 +94,22 @@ class TemplateDiscovery:
             themes = self.config_parser.extract_themes(config)
             themes_dir = self.config_parser.get_themes_dir(config)
 
-            logger.debug(f"Hugo config themes: {themes}, themes_dir: {themes_dir}")
+            logger.debug("Hugo config themes: %s, themes_dir: %s", themes, themes_dir)
 
+        except HugoCommandError:
+            # Re-raise HugoCommandError to halt execution
+            raise
         except ValueError as e:
-            logger.warning(f"Failed to get theme config via hugo command: {e}")
+            logger.warning("Failed to get theme config via hugo command: %s", e)
             # Fallback to auto-detection
             themes = self._auto_detect_themes(project_path)
             themes_dir = "themes"
-            logger.debug(f"Auto-detected themes: {themes}, themes_dir: {themes_dir}")
+            logger.debug("Auto-detected themes: %s, themes_dir: %s", themes, themes_dir)
 
         # Discover templates from each theme in priority order
         themes_path = project_path / themes_dir
         if not themes_path.exists():
-            logger.debug(f"Themes directory does not exist: {themes_path}")
+            logger.debug("Themes directory does not exist: %s", themes_path)
             return theme_templates
 
         for theme_name in themes:
@@ -113,9 +117,9 @@ class TemplateDiscovery:
             if theme_path.exists():
                 theme_layout_templates = self._discover_from_layouts_dir(theme_path / "layouts")
                 theme_templates.extend(theme_layout_templates)
-                logger.debug(f"Found {len(theme_layout_templates)} templates in theme '{theme_name}'")
+                logger.debug("Found %s templates in theme '%s'", len(theme_layout_templates), theme_name)
             else:
-                logger.warning(f"Theme directory not found: {theme_path}")
+                logger.warning("Theme directory not found: %s", theme_path)
 
         return theme_templates
 
@@ -132,7 +136,7 @@ class TemplateDiscovery:
         templates: list[HugoTemplate] = []
 
         if not layouts_path.exists():
-            logger.debug(f"Layouts directory does not exist: {layouts_path}")
+            logger.debug("Layouts directory does not exist: %s", layouts_path)
             return templates
 
         # Discover all template files
@@ -171,19 +175,6 @@ class TemplateDiscovery:
         for item in themes_path.iterdir():
             if item.is_dir() and (item / "layouts").exists():
                 themes.append(item.name)
-                logger.debug(f"Auto-detected theme: {item.name}")
+                logger.debug("Auto-detected theme: %s", item.name)
 
         return sorted(themes)  # Consistent ordering for reproducible results
-
-        # Discover all template files
-        for template_file in layouts_path.rglob("*"):
-            if template_file.is_file() and template_file.suffix in self.template_extensions:
-                template = HugoTemplate(
-                    file_path=template_file,
-                    template_type=HugoTemplateParser.determine_template_type(
-                        template_file,
-                    ),
-                )
-                templates.append(template)
-
-        return templates

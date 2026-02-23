@@ -60,6 +60,41 @@ class HugoAnalysisError(Exception):
         self.line_number = line_number
 
 
+class HugoCommandError(HugoAnalysisError):
+    """Error executing Hugo commands (should halt execution)."""
+
+    def __init__(
+        self,
+        message: str,
+        command: list[str] | None = None,
+        context: dict[str, Any] | None = None,
+    ) -> None:
+        """Initialize Hugo command error.
+
+        Args:
+            message: Error message
+            command: Hugo command that failed
+            context: Additional context information
+
+        """
+        suggestions = [
+            "Fix Hugo configuration issues before continuing",
+            "Ensure Hugo is properly installed and accessible",
+            "Check project directory structure and config files",
+            "Verify theme configuration and dependencies",
+        ]
+
+        if command:
+            suggestions.insert(0, f"Command failed: {' '.join(command)}")
+
+        super().__init__(
+            message=message,
+            severity=ErrorSeverity.CRITICAL,
+            context=context,
+            suggestions=suggestions,
+        )
+
+
 class TemplateParsingError(HugoAnalysisError):
     """Error during template file parsing."""
 
@@ -286,11 +321,7 @@ class FileAccessError(HugoAnalysisError):
         super().__init__(
             message=message,
             severity=ErrorSeverity.ERROR,
-            context=(
-                {**context, "operation": operation}
-                if context
-                else {"operation": operation}
-            ),
+            context=({**context, "operation": operation} if context else {"operation": operation}),
             suggestions=suggestions,
             file_path=file_path,
         )
@@ -642,12 +673,13 @@ class ErrorHandler:
 
         """
         self.logger.info(
-            f"Attempting to recover from parsing error in {error.file_path}",
+            "Attempting to recover from parsing error in %s",
+            error.file_path,
         )
 
         # For now, just log that we're skipping this file
         if error.file_path:
-            self.logger.info(f"Skipping template file: {error.file_path}")
+            self.logger.info("Skipping template file: %s", error.file_path)
 
         return True  # Continue processing other files
 
@@ -666,7 +698,8 @@ class ErrorHandler:
         # For now, just log that we're skipping this dependency
         if error.context.get("target_dependency"):
             self.logger.info(
-                f"Skipping unresolved dependency: {error.context['target_dependency']}",
+                "Skipping unresolved dependency: %s",
+                error.context["target_dependency"],
             )
 
         return True  # Continue processing other dependencies
@@ -685,7 +718,7 @@ class ErrorHandler:
 
         # For now, just log that we're skipping this file
         if error.file_path:
-            self.logger.info(f"Skipping inaccessible file: {error.file_path}")
+            self.logger.info("Skipping inaccessible file: %s", error.file_path)
 
         return True  # Continue processing other files
 
