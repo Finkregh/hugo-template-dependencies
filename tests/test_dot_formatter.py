@@ -187,22 +187,22 @@ class TestDOTFormatter:
     def test_sanitize_id(self, dot_formatter: DOTFormatter) -> None:
         """Test ID sanitization."""
         # Test basic sanitization
-        assert dot_formatter._sanitize_id(node_id="test/id") == "local_test_id"
-        assert dot_formatter._sanitize_id(node_id="test.id") == "local_test"
-        assert dot_formatter._sanitize_id(node_id="test-id") == "local_test_id"
-        assert dot_formatter._sanitize_id(node_id="test id") == "local_test_id"
-        assert dot_formatter._sanitize_id(node_id="test(id)") == "local_testid"
+        assert dot_formatter._sanitize_id(node_id="test/id") == "builtin_test_id"
+        assert dot_formatter._sanitize_id(node_id="test.id") == "builtin_test"
+        assert dot_formatter._sanitize_id(node_id="test-id") == "builtin_test_id"
+        assert dot_formatter._sanitize_id(node_id="test id") == "builtin_test_id"
+        assert dot_formatter._sanitize_id(node_id="test(id)") == "builtin_testid"
 
         # Test numeric start
-        assert dot_formatter._sanitize_id(node_id="123test") == "local_123test"
-        assert dot_formatter._sanitize_id(node_id="-test") == "local_test"
+        assert dot_formatter._sanitize_id(node_id="123test") == "builtin_123test"
+        assert dot_formatter._sanitize_id(node_id="-test") == "builtin_test"
 
         # Test empty ID
-        assert dot_formatter._sanitize_id(node_id="") == "local_"
+        assert dot_formatter._sanitize_id(node_id="") == "builtin_"
 
         # Test all numeric
         result = dot_formatter._sanitize_id(node_id="123")
-        assert result.startswith("local_node_")
+        assert result.startswith("builtin_node_")
 
     def test_get_node_label(self, dot_formatter: DOTFormatter) -> None:
         """Test node label generation."""

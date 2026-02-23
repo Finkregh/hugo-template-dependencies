@@ -149,8 +149,8 @@ class MermaidFormatter:
                     raise TypeError  # Use fallback
             except (AttributeError, ImportError):
                 # Fallback for graphs without replacement support
-                if source == "local":
-                    source_display = "Local Templates"
+                if source == "builtin":
+                    source_display = "Builtin Templates"
                 elif source == "unknown":
                     source_display = "Unknown Source"
                 else:
@@ -164,8 +164,8 @@ class MermaidFormatter:
                     if display_name.startswith("Module: "):
                         module_name = display_name[8:]  # Remove "Module: " prefix
                         subgraph_id = self._sanitize_id(module_name, None)
-                    elif display_name == "Local Templates":
-                        subgraph_id = "local_templates"
+                    elif display_name == "Builtin Templates":
+                        subgraph_id = "builtin_templates"
                     else:
                         subgraph_id = self._sanitize_id(source, None)
                 else:
@@ -263,11 +263,11 @@ class MermaidFormatter:
         """Sanitize node ID for Mermaid compatibility.
 
         Creates meaningful IDs by extracting relative path context with source prefixes:
-        - For local templates: "local_" prefix (e.g., "local_baseof")
+        - For builtin templates: "builtin_" prefix (e.g., "builtin_baseof")
         - For module templates: module name prefix (e.g., "hugo_theme_dev_baseof")
 
         Examples:
-            "/path/to/layouts/meetings/single.html" → "local_meetings_single" (if local)
+            "/path/to/layouts/meetings/single.html" → "builtin_meetings_single" (if builtin)
             "/module/layouts/_partials/header.html" → "theme_partials_header" (if module)
 
         Args:
@@ -297,11 +297,11 @@ class MermaidFormatter:
             return f"blk_{sanitized}"
 
         # Extract source information
-        source_prefix = "local"
+        source_prefix = "builtin"
         if node_data:
-            source = node_data.get("source", "local")
-            if source == "local":
-                source_prefix = "local"
+            source = node_data.get("source", "builtin")
+            if source == "builtin":
+                source_prefix = "builtin"
             else:
                 # Try to use graph's method to get proper display name, handling replacements
                 # Check if this is a HugoDependencyGraph with the method we need
@@ -336,9 +336,7 @@ class MermaidFormatter:
                 layouts_index = parts.index("layouts")
                 # Get path relative to layouts directory
                 relative_parts = parts[layouts_index + 1 :]
-                meaningful_path = (
-                    "/".join(relative_parts) if relative_parts else path_obj.name
-                )
+                meaningful_path = "/".join(relative_parts) if relative_parts else path_obj.name
             # Fallback: use just the filename with parent directory for context
             elif len(parts) >= 2:  # noqa: PLR2004
                 meaningful_path = f"{parts[-2]}/{parts[-1]}"
@@ -356,11 +354,7 @@ class MermaidFormatter:
         if "." in meaningful_path:
             path_obj = Path(meaningful_path)
             # Reconstruct path: parent parts + stem (filename without extension)
-            meaningful_path = (
-                str(path_obj.parent / path_obj.stem)
-                if path_obj.parent != Path()
-                else path_obj.stem
-            )
+            meaningful_path = str(path_obj.parent / path_obj.stem) if path_obj.parent != Path() else path_obj.stem
 
         # Replace path separators and problematic characters
         sanitized_path = meaningful_path.replace("/", "_").replace("\\", "_")

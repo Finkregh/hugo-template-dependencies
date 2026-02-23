@@ -251,7 +251,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
             "🔍 Discovering Hugo templates",
         )
 
-        # Discover local templates
+        # Discover builtin templates
         discovery = TemplateDiscovery()
         templates = discovery.discover_templates(project_path)
 

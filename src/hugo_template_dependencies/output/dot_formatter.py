@@ -314,16 +314,16 @@ class DOTFormatter:
         # Create base label
         label_parts = [display_name]
 
-        # Add source information (unless it's local)
-        if source not in {"local", "unknown"}:
+        # Add source information (unless it's builtin)
+        if source not in {"builtin", "unknown"}:
             # For module paths, show just the module name
             if "/" in source:
                 module_name = source.split("/")[-1]  # e.g., hugo-theme-dev
                 label_parts.append(f"(from: {module_name})")
             else:
                 label_parts.append(f"(from: {source})")
-        elif source == "local":
-            label_parts.append("(local)")
+        elif source == "builtin":
+            label_parts.append("(builtin)")
 
         # Add file path if different from display name
         file_path = data.get("file_path")
@@ -581,7 +581,7 @@ class DOTFormatter:
         """Sanitize node ID for DOT compatibility.
 
         Creates meaningful IDs by extracting relative path context with source prefixes:
-        - For local templates: "local_" prefix (e.g., "local_baseof")
+        - For builtin templates: "builtin_" prefix (e.g., "builtin_baseof")
         - For module templates: module name prefix (e.g., "hugo_theme_dev_baseof")
 
         Args:
@@ -596,9 +596,7 @@ class DOTFormatter:
         if node_id.startswith("module:"):
             module_path = node_id[7:]  # Remove "module:" prefix
             # Extract module name (last part of path)
-            module_name = (
-                module_path.split("/")[-1] if "/" in module_path else module_path
-            )
+            module_name = module_path.split("/")[-1] if "/" in module_path else module_path
             # Sanitize module name
             sanitized = module_name.replace("-", "_").replace(".", "_")
             return f"mod_{sanitized}"
@@ -610,11 +608,11 @@ class DOTFormatter:
             return f"blk_{sanitized}"
 
         # Extract source information
-        source_prefix = "local"
+        source_prefix = "builtin"
         if node_data:
-            source = node_data.get("source", "local")
-            if source == "local":
-                source_prefix = "local"
+            source = node_data.get("source", "builtin")
+            if source == "builtin":
+                source_prefix = "builtin"
             else:
                 # Try to use graph's method to get proper display name, handling replacements
                 # Check if this is a HugoDependencyGraph with the method we need
@@ -652,9 +650,7 @@ class DOTFormatter:
                 layouts_index = parts.index("layouts")
                 # Get path relative to layouts directory
                 relative_parts = parts[layouts_index + 1 :]
-                meaningful_path = (
-                    "/".join(relative_parts) if relative_parts else path_obj.name
-                )
+                meaningful_path = "/".join(relative_parts) if relative_parts else path_obj.name
             # Fallback: use just the filename with parent directory for context
             elif len(parts) >= 2:  # noqa: PLR2004
                 meaningful_path = f"{parts[-2]}/{parts[-1]}"
@@ -672,18 +668,12 @@ class DOTFormatter:
         if "." in meaningful_path:
             path_obj = Path(meaningful_path)
             # Reconstruct path: parent parts + stem (filename without extension)
-            meaningful_path = (
-                str(path_obj.parent / path_obj.stem)
-                if path_obj.parent != Path()
-                else path_obj.stem
-            )
+            meaningful_path = str(path_obj.parent / path_obj.stem) if path_obj.parent != Path() else path_obj.stem
 
         # Replace path separators and problematic characters while preserving directory structure
         sanitized_path = meaningful_path.replace("/", "_").replace("\\", "_")
         sanitized_path = sanitized_path.replace(".", "_").replace("-", "_")
-        sanitized_path = (
-            sanitized_path.replace(" ", "_").replace("(", "").replace(")", "")
-        )
+        sanitized_path = sanitized_path.replace(" ", "_").replace("(", "").replace(")", "")
         sanitized_path = sanitized_path.replace(":", "_").replace("@", "_")
 
         # Handle leading underscores from paths like "_partials/file"
@@ -700,9 +690,7 @@ class DOTFormatter:
             full_id = f"{source_prefix}_node_{hash(node_id) % 10000}"
 
         # Ensure it starts with a letter or underscore
-        elif (full_id and full_id[0].isdigit()) or (
-            starts_with_dash and full_id.startswith("_")
-        ):
+        elif (full_id and full_id[0].isdigit()) or (starts_with_dash and full_id.startswith("_")):
             full_id = f"n_{full_id}"
 
         return full_id

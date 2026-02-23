@@ -159,7 +159,7 @@ hugo-template-dependencies analyze --debug --verbose
 hugo-template-dependencies analyze --format dot -o deps.dot
 dot -Tpng deps.dot -o dependencies.png
 
-# Analyze only local templates (skip Hugo modules)
+# Analyze only builtin templates (skip Hugo modules)
 hugo-template-dependencies analyze --no-modules
 
 # Pipeline-friendly JSON output

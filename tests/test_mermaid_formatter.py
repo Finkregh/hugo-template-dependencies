@@ -212,7 +212,7 @@ class TestMermaidFormatter:
         # Need to update existing nodes to have source attribute
         for node_id in ["template1", "template2", "block1"]:
             if mermaid_formatter.graph.graph.has_node(node_id):
-                mermaid_formatter.graph.graph.nodes[node_id]["source"] = "local"
+                mermaid_formatter.graph.graph.nodes[node_id]["source"] = "builtin"
 
         # MockGraph uses TYPE_CHECKING import, so isinstance check will fail at runtime
         # Skip this test to avoid NameError with HugoDependencyGraph
@@ -389,19 +389,19 @@ class TestMermaidFormatter:
             mermaid_formatter: Mermaid formatter fixture
 
         """
-        # Test local source
+        # Test builtin source
         result = mermaid_formatter._sanitize_id(
             node_id="/path/to/template.html",
-            node_data={"source": "local"},
+            node_data={"source": "builtin"},
         )
-        assert result.startswith("local_")
+        assert result.startswith("builtin_")
 
         # Test module source
         result = mermaid_formatter._sanitize_id(
             node_id="/module/path/template.html",
             node_data={"source": "github.com/example/theme"},
         )
-        assert "github" in result or "theme" in result or result.startswith("local_")
+        assert "github" in result or "theme" in result or result.startswith("builtin_")
 
     def test_sanitize_id_removes_extensions(
         self,
@@ -448,7 +448,7 @@ class TestMermaidFormatter:
         result = mermaid_formatter._sanitize_id(node_id="123template")
 
         # Should add prefix for numeric start
-        assert result.startswith(("n_", "local_"))
+        assert result.startswith(("n_", "builtin_"))
 
     def test_sanitize_id_handles_empty(
         self,
@@ -463,8 +463,8 @@ class TestMermaidFormatter:
         result = mermaid_formatter._sanitize_id(node_id="")
 
         assert len(result) > 0
-        # Empty IDs get sanitized to "local_" based on implementation
-        assert result in ["local_", "local_unknown"]
+        # Empty IDs get sanitized to "builtin_" based on implementation
+        assert result in ["builtin_", "builtin_unknown"]
 
     def test_sanitize_id_cleans_consecutive_underscores(
         self,
@@ -611,11 +611,7 @@ class TestMermaidFormatter:
         # Should not have edges (no "-->" markers in node definitions)
         # Count only actual edge lines, not node definitions that might contain arrows
         lines = result.split("\n")
-        edge_lines = [
-            line.strip()
-            for line in lines
-            if "-->" in line and not line.strip().startswith("//")
-        ]
+        edge_lines = [line.strip() for line in lines if "-->" in line and not line.strip().startswith("//")]
         # Filter out lines that are node definitions (contain brackets after arrow)
         actual_edges = [line for line in edge_lines if '"' not in line.split("-->")[0]]
         assert len(actual_edges) == 0
