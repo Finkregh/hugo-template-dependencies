@@ -53,6 +53,7 @@ class JSONFormatter:
                                 "template",
                                 "shortcode",
                                 "block",
+                                "builtin",
                                 "unknown",
                             ],
                         },

@@ -222,7 +222,7 @@ class DOTFormatter:
 
         """
         subgraphs = []
-        node_groups = {}
+        node_groups: dict[str, dict[str, Any]] = {}
 
         # Group nodes by directory and type
         for node_id, data in self.graph.graph.nodes(data=True):

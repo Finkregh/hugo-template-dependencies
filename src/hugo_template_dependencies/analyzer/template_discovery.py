@@ -48,7 +48,7 @@ class TemplateDiscovery:
             List of HugoTemplate objects
 
         """
-        templates = []
+        templates: list[HugoTemplate] = []
 
         # Look for layouts directory
         layouts_path = project_path / "layouts"
@@ -63,7 +63,7 @@ class TemplateDiscovery:
             ):
                 template = HugoTemplate(
                     file_path=template_file,
-                    template_type=HugoTemplateParser._determine_template_type(
+                    template_type=HugoTemplateParser.determine_template_type(
                         template_file,
                     ),
                 )

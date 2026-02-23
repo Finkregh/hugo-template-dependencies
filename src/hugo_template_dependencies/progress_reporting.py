@@ -118,7 +118,7 @@ class ProgressReporter:
 
         # Initialize progress display
         if self.show_progress:
-            self.progress = Progress(
+            self.progress: Progress | None = Progress(
                 SpinnerColumn(),
                 TextColumn("[progress.description]{task.description}"),
                 BarColumn(),

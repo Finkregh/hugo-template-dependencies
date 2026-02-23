@@ -2,12 +2,22 @@
 <article class="post {{ .Type }}">
     {{ partial "article/header.html" (dict "context" . "style" "full" "showMeta" true) }}
 
+    {{/* Hugo builtin templates for SEO */}}
+    {{ partial "twitter_cards.html" . }}
+    {{ partial "opengraph.html" . }}
+    {{ partial "schema.html" . }}
+
     <div class="article-body">
         {{ partial "article/content.html" (dict "context" . "enableTOC" (.Params.toc | default true) "layout" (.Params.layout | default "standard")) }}
     </div>
 
     {{ if not .Params.hideFooter }}
         {{ partial "article/footer.html" (dict "context" . "showSharing" true "enableTracking" .Site.Params.analytics.enabled) }}
+    {{ end }}
+
+    {{/* Hugo builtin for analytics */}}
+    {{ if .Site.Params.googleAnalytics }}
+        {{ partial "google_analytics.html" . }}
     {{ end }}
 </article>
 {{ end }}

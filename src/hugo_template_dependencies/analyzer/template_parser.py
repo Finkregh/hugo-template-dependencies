@@ -113,7 +113,7 @@ class HugoTemplateParser:
             raise ValueError(error_msg) from e
 
         # Determine template type based on file path and name
-        template_type = self._determine_template_type(file_path)
+        template_type = self.determine_template_type(file_path)
 
         # Create HugoTemplate object with parsed dependencies
         template = HugoTemplate(
@@ -575,7 +575,7 @@ class HugoTemplateParser:
         return openings_before > closings_before
 
     @staticmethod
-    def _determine_template_type(file_path: Path) -> TemplateType:
+    def determine_template_type(file_path: Path) -> TemplateType:
         """Determine template type based on Hugo's official classification system.
 
         Hugo Template Classification Rules:

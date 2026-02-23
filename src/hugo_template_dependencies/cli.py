@@ -16,9 +16,10 @@ from rich.tree import Tree
 
 from .analyzer.template_discovery import TemplateDiscovery
 from .analyzer.template_parser import HugoTemplateParser
+from .builtin_templates import get_template_by_name
 from .config.parser import HugoConfigParser
 from .error_handling import ErrorHandler
-from .graph.hugo_graph import HugoDependencyGraph
+from .graph.hugo_graph import HugoDependencyGraph, HugoTemplate, TemplateType
 from .modules.resolver import HugoModuleResolver
 from .output.dot_formatter import DOTFormatter
 from .output.json_formatter import JSONFormatter
@@ -201,7 +202,9 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
     # When using -o flag: status messages to stdout, content to file
     # When not using -o flag: status messages to stderr, content to stdout
     if output_file:
-        status_console = console  # Use regular console (stdout) when writing content to file
+        status_console = (
+            console  # Use regular console (stdout) when writing content to file
+        )
     else:
         status_console = Console(
             file=sys.stderr,
@@ -347,7 +350,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 ValueError,
                 KeyError,
                 UnicodeDecodeError,
-            ) as e:  # noqa: PERF203
+            ) as e:
                 # Enhanced error handling with context
                 error_handler.handle_template_parsing_error(
                     file_path=template.file_path,
@@ -459,6 +462,110 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             f"[dim](resolved as block definition)[/dim]",
                                         )
                                 else:
+                                    # Generic block resolution: try to find any {{ define }} block that matches the partial call
+                                    # This handles patterns like:
+                                    # - partial "_inline/qr" → {{ define "_partials/_inline/qr" }}
+                                    # - partial "custom/block" → {{ define "custom/block" }} or {{ define "_partials/custom/block" }}
+                                    block_resolved = False
+                                    for (
+                                        block_name,
+                                        block_template,
+                                    ) in block_lookup.items():
+                                        # Check for direct match with target_name
+                                        if block_name == target_name:
+                                            continue  # Already checked above
+
+                                        # Check for _partials/ prefixed version
+                                        if block_name == f"_partials/{target_name}":
+                                            graph.add_include_dependency(
+                                                source=parsed,
+                                                target=block_template,
+                                                include_type=dep["type"],
+                                                line_number=dep["line_number"],
+                                                context=dep["context"],
+                                            )
+                                            resolved_count += 1
+                                            block_resolved = True
+
+                                            if effective_debug:
+                                                status_console.print(
+                                                    f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                    f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                    f"[dim](resolved as block: {block_name})[/dim]",
+                                                )
+                                            break
+
+                                        # Check for partial path matches (e.g., "qr" matches "something/qr" or "_partials/_inline/qr")
+                                        if "/" in target_name:
+                                            # For paths like "_inline/qr", check if block ends with the same path
+                                            target_parts = target_name.split("/")
+                                            block_parts = block_name.split("/")
+                                            if len(target_parts) <= len(block_parts):
+                                                if (
+                                                    target_parts
+                                                    == block_parts[-len(target_parts) :]
+                                                ):
+                                                    graph.add_include_dependency(
+                                                        source=parsed,
+                                                        target=block_template,
+                                                        include_type=dep["type"],
+                                                        line_number=dep["line_number"],
+                                                        context=dep["context"],
+                                                    )
+                                                    resolved_count += 1
+                                                    block_resolved = True
+
+                                                    if effective_debug:
+                                                        status_console.print(
+                                                            f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                            f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                            f"[dim](resolved as block: {block_name})[/dim]",
+                                                        )
+                                                    break
+
+                                    if block_resolved:
+                                        continue
+                                    # Try builtin template resolution (Hugo embedded templates)
+                                    builtin_template = get_template_by_name(target_name)
+                                    if builtin_template:
+                                        # Create placeholder node for builtin template (exists outside project)
+                                        template_type = (
+                                            TemplateType.PARTIAL
+                                            if builtin_template.category == "partials"
+                                            else (
+                                                TemplateType.SHORTCODE
+                                                if builtin_template.category
+                                                == "shortcodes"
+                                                else TemplateType.TEMPLATE
+                                            )
+                                        )
+
+                                        builtin_placeholder = HugoTemplate(
+                                            file_path=Path(
+                                                f"<builtin>/{builtin_template.path}",
+                                            ),
+                                            template_type=template_type,
+                                            dependencies=[],
+                                            source="builtin",
+                                        )
+
+                                        graph.add_include_dependency(
+                                            source=parsed,
+                                            target=builtin_placeholder,
+                                            include_type=dep["type"],
+                                            line_number=dep["line_number"],
+                                            context=dep["context"],
+                                        )
+                                        resolved_count += 1
+
+                                        if effective_debug:
+                                            status_console.print(
+                                                f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                f"[dim](resolved as builtin: {builtin_template.category})[/dim]",
+                                            )
+                                        continue
+
                                     # Check if this dependency is conditional (optional)
                                     is_conditional = dep.get("is_conditional", False)
 
@@ -516,7 +623,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                                 f"Could not resolve {dep['type']} reference: {target_name}",
                                             ),
                                         )
-            except (OSError, ValueError, KeyError) as e:  # noqa: PERF203
+            except (OSError, ValueError, KeyError) as e:
                 # Enhanced error handling with context
                 error_handler.handle_template_parsing_error(
                     file_path=Path(template_path),
@@ -573,6 +680,94 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                         context=dep["context"],
                                     )
                                 else:
+                                    # Generic block resolution: try to find any {{ define }} block that matches the partial call
+                                    # This handles patterns like:
+                                    # - partial "_inline/qr" → {{ define "_partials/_inline/qr" }}
+                                    # - partial "custom/block" → {{ define "custom/block" }} or {{ define "_partials/custom/block" }}
+                                    block_resolved = False
+                                    for (
+                                        block_name,
+                                        block_template,
+                                    ) in block_lookup.items():
+                                        # Check for direct match with target_name
+                                        if block_name == target_name:
+                                            continue  # Already checked above
+
+                                        # Check for _partials/ prefixed version
+                                        if block_name == f"_partials/{target_name}":
+                                            graph.add_include_dependency(
+                                                source=parsed,
+                                                target=block_template,
+                                                include_type=dep["type"],
+                                                line_number=dep["line_number"],
+                                                context=dep["context"],
+                                            )
+                                            block_resolved = True
+                                            break
+
+                                        # Check for partial path matches (e.g., "qr" matches "something/qr" or "_partials/_inline/qr")
+                                        if "/" in target_name:
+                                            # For paths like "_inline/qr", check if block ends with the same path
+                                            target_parts = target_name.split("/")
+                                            block_parts = block_name.split("/")
+                                            if len(target_parts) <= len(block_parts):
+                                                if (
+                                                    target_parts
+                                                    == block_parts[-len(target_parts) :]
+                                                ):
+                                                    graph.add_include_dependency(
+                                                        source=parsed,
+                                                        target=block_template,
+                                                        include_type=dep["type"],
+                                                        line_number=dep["line_number"],
+                                                        context=dep["context"],
+                                                    )
+                                                    block_resolved = True
+                                                    break
+
+                                    if block_resolved:
+                                        continue
+                                    # Try builtin template resolution (Hugo embedded templates)
+                                    builtin_template = get_template_by_name(target_name)
+                                    if builtin_template:
+                                        # Create placeholder node for builtin template (exists outside project)
+                                        template_type = (
+                                            TemplateType.PARTIAL
+                                            if builtin_template.category == "partials"
+                                            else (
+                                                TemplateType.SHORTCODE
+                                                if builtin_template.category
+                                                == "shortcodes"
+                                                else TemplateType.TEMPLATE
+                                            )
+                                        )
+
+                                        builtin_placeholder = HugoTemplate(
+                                            file_path=Path(
+                                                f"<builtin>/{builtin_template.path}",
+                                            ),
+                                            template_type=template_type,
+                                            dependencies=[],
+                                            source="builtin",
+                                        )
+
+                                        graph.add_include_dependency(
+                                            source=parsed,
+                                            target=builtin_placeholder,
+                                            include_type=dep["type"],
+                                            line_number=dep["line_number"],
+                                            context=dep["context"],
+                                        )
+                                        resolved_count += 1
+
+                                        if effective_debug:
+                                            status_console.print(
+                                                f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                f"[dim](resolved as builtin: {builtin_template.category})[/dim]",
+                                            )
+                                        continue
+
                                     # Check if this dependency is conditional (optional)
                                     is_conditional = dep.get("is_conditional", False)
 
@@ -609,7 +804,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                                 f"Could not resolve {dep['type']} reference: {target_name}",
                                             ),
                                         )
-            except (OSError, ValueError, KeyError) as e:  # noqa: PERF203
+            except (OSError, ValueError, KeyError) as e:
                 # Enhanced error handling with context
                 error_handler.handle_template_parsing_error(
                     file_path=Path(template_path),

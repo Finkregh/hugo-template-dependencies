@@ -242,6 +242,85 @@ Automatically discovers and analyzes:
 - Module replacement mappings
 - Version-specific template paths
 
+## Hugo Builtin Templates Reference
+
+The package includes a comprehensive reference of Hugo's builtin templates (partials, shortcodes, and default layouts) available for use in any Hugo project.
+
+### Accessing Builtin Templates
+
+```python
+from hugo_template_dependencies import get_builtin_templates, get_template_by_name, BUILTIN_TEMPLATES
+
+# Get all builtin templates
+all_templates = get_builtin_templates()
+
+# Get templates by category
+partials = get_builtin_templates("partials")
+shortcodes = get_builtin_templates("shortcodes") 
+markup = get_builtin_templates("markup")
+
+# Find specific template (works with legacy names too)
+disqus = get_template_by_name("disqus.html")
+legacy = get_template_by_name("_internal/disqus.html")  # Same template
+
+# Access the complete list directly
+print(f"Hugo has {len(BUILTIN_TEMPLATES)} builtin templates")
+```
+
+### Template Categories
+
+| Category | Description | Examples |
+|----------|-------------|----------|
+| **partials** | Reusable template components | `disqus.html`, `google_analytics.html`, `opengraph.html` |
+| **shortcodes** | Content shortcode templates | `figure.html`, `youtube.html`, `gist.html`, `qr.html` |  
+| **markup** | Rendering hook templates | `render-image.html`, `render-link.html`, `render-codeblock-goat.html` |
+| **server** | Server-side templates | `error.html` |
+| **layouts** | Core layout templates | `alias.html`, `sitemap.xml`, `robots.txt` |
+
+### Template Reference Source
+
+The builtin templates list is generated from the official Hugo source code:
+- **Source**: [Hugo embedded templates](https://github.com/gohugoio/hugo/tree/v0.156.0/tpl/tplimpl/embedded/templates)
+- **Location**: `src/hugo_template_dependencies/builtin_templates.py`
+- **Version**: Hugo v0.156.0 (release)
+- **Generated**: 2026-02-22 from Hugo commit `9d914726d`
+- **Templates**: 36 total (7 partials, 16 shortcodes, 4 markup hooks, 1 server, 8 layouts)
+
+### What's New in v0.156.0
+
+Hugo v0.156.0 introduced several new builtin templates:
+- **QR Code**: `qr.html` shortcode for generating QR codes
+- **Privacy-friendly embeds**: `*_simple.html` variants for social media (`instagram_simple.html`, `x_simple.html`, etc.)
+- **Enhanced markup**: New `render-table.html` and `render-codeblock-goat.html` rendering hooks
+- **Details shortcode**: `details.html` for collapsible HTML5 details/summary elements
+- **Helper functions**: `get-page-images.html` for extracting page images
+
+Removed in v0.156.0:
+- `google_analytics_async.html` (async GA tracking removed)
+- `x_cards.html` (X Cards partial consolidated) 
+- Most `_default/` templates moved to theme-specific implementations
+
+### Legacy Template Support
+
+The reference includes legacy `_internal/` template names that were deprecated in Hugo v0.146.0+:
+
+```python
+# These are equivalent:
+new_style = get_template_by_name("disqus.html")
+legacy_style = get_template_by_name("_internal/disqus.html")
+
+# Template object includes both current and legacy names:
+template = get_template_by_name("disqus.html")
+print(f"Current: {template.name}")              # "disqus.html"  
+print(f"Legacy: {template.legacy_aliases}")     # ["_internal/disqus.html"]
+```
+
+This reference helps with:
+- **Dependency analysis**: Understanding what builtin templates exist
+- **Migration support**: Mapping deprecated `_internal/` names to current equivalents  
+- **Template documentation**: Comprehensive list with descriptions
+- **IDE integration**: Autocomplete and validation for Hugo template names
+
 ## Error Detection
 
 Identifies common issues:

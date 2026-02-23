@@ -303,7 +303,7 @@ class HugoDependencyGraph(GraphBase):
         if not self.has_cycles():
             return []
 
-        cycles = []
+        cycles: list = []
         try:
             # Use NetworkX cycle detection
             cycles.extend(list(cycle) for cycle in nx.simple_cycles(self.graph))

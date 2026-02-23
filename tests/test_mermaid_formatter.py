@@ -294,7 +294,7 @@ class TestMermaidFormatter:
             mermaid_formatter: Mermaid formatter fixture
 
         """
-        data = {}
+        data: dict[str, str] = {}
         label = mermaid_formatter._get_node_label(
             node_id="fallback_id",
             data=data,
