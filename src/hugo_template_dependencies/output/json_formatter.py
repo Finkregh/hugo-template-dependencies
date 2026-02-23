@@ -221,9 +221,7 @@ class JSONFormatter:
                 key=lambda e: e.path,
             )
             for error in validation_errors:
-                error_path = (
-                    " -> ".join(str(p) for p in error.path) if error.path else "root"
-                )
+                error_path = " -> ".join(str(p) for p in error.path) if error.path else "root"
                 errors.append(
                     f"Schema validation error at '{error_path}': {error.message}",
                 )
@@ -470,19 +468,17 @@ class JSONFormatter:
         }
 
         # Node type statistics
-        node_types = {}
+        node_types: dict[str, int] = {}
         for _, data in self.graph.graph.nodes(data=True):
             node_type = data.get("type", "unknown")
             node_types[node_type] = node_types.get(node_type, 0) + 1
         stats["node_types"] = node_types
 
         # Edge relationship statistics
-        edge_relationships = {}
+        edge_relationships: dict[str, int] = {}
         for _, _, data in self.graph.graph.edges(data=True):
             relationship = data.get("relationship", "unknown")
-            edge_relationships[relationship] = (
-                edge_relationships.get(relationship, 0) + 1
-            )
+            edge_relationships[relationship] = edge_relationships.get(relationship, 0) + 1
         stats["edge_relationships"] = edge_relationships
 
         # Cycle information

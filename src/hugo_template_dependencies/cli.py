@@ -851,15 +851,15 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 # When not using -o: status messages go to stderr, content to stdout
                 if not quiet and description != "Output":
                     status_console.print(f"[blue]{description}:[/blue]")
-                # Content always goes to stdout for piping/redirection unless quiet
-                if not quiet:
-                    sys.stdout.write(content)
+                # Content always goes to stdout for piping/redirection
+                # Use typer.echo() instead of sys.stdout.write() for proper test capture
+                typer.echo(content, nl=False)
 
         if format == "tree":
             tree = Tree(f"📁 Hugo Project: {project_path.name}")
 
             # Add templates by type
-            for template_type in [
+            for template_type_name in [
                 "layout",
                 "partial",
                 "single",
@@ -867,9 +867,9 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 "baseof",
                 "index",
             ]:
-                type_templates = graph.get_templates_by_type(template_type)
+                type_templates = graph.get_templates_by_type(template_type_name)
                 if type_templates:
-                    type_dir = tree.add(f"📂 {template_type}s/")
+                    type_dir = tree.add(f"📂 {template_type_name}s/")
                     for template in type_templates:
                         type_dir.add(f"📄 {template.display_name}")
 
@@ -890,14 +890,14 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 console.print(tree)
 
         elif format == "mermaid":
-            formatter = MermaidFormatter(graph)
-            mermaid_output = formatter.format_with_styles()
+            mermaid_formatter = MermaidFormatter(graph)
+            mermaid_output = mermaid_formatter.format_with_styles()
             write_output(mermaid_output, "Mermaid Graph")
 
         elif format == "json":
-            formatter = JSONFormatter(graph)
+            json_formatter = JSONFormatter(graph)
             if output_file:
-                formatter.save_to_file(
+                json_formatter.save_to_file(
                     output_file,
                     format_type="detailed",
                     validate_output=True,
@@ -907,19 +907,19 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                         f"[green]JSON output saved to:[/green] {output_file}",
                     )
             else:
-                json_output = formatter.format_detailed()
+                json_output = json_formatter.format_detailed()
                 write_output(json_output, "JSON Output")
 
         elif format == "dot":
-            formatter = DOTFormatter(graph)
+            dot_formatter = DOTFormatter(graph)
             if output_file:
-                formatter.save_to_file(str(output_file), format_type="clustered")
+                dot_formatter.save_to_file(str(output_file), format_type="clustered")
                 if not quiet:
                     status_console.print(
                         f"[green]DOT output saved to:[/green] {output_file}",
                     )
             else:
-                dot_output = formatter.format_clustered()
+                dot_output = dot_formatter.format_clustered()
                 write_output(dot_output, "DOT Output")
 
         else:

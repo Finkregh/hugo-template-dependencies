@@ -1,9 +1,12 @@
 """Integration tests for core pipeline functionality."""
+import pytest
 
 import json
 import shutil
 import tempfile
 from pathlib import Path
+
+import typer
 
 from hugo_template_dependencies.cli import analyze
 
@@ -172,9 +175,7 @@ class TestPipelineCore:
         ) as output_file:
             output_path = Path(output_file.name)
 
-        try:
-            # The analyze function now handles errors gracefully and doesn't raise
-            # Instead, it will create an empty or minimal output
+        with pytest.raises(typer.Exit):
             analyze(
                 project_path=Path("/non/existent/path"),
                 format="json",
@@ -186,12 +187,9 @@ class TestPipelineCore:
                 verbose=False,
                 debug=False,
             )
-            # If we get here, the function handled the error gracefully
-            # which is the expected behavior
-        finally:
-            # Clean up
-            if output_path.exists():
-                output_path.unlink()
+
+        if output_path.exists():
+            output_path.unlink()
 
     def test_error_handling_empty_project(self) -> None:
         """Test handling of empty project (no templates)."""
