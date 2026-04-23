@@ -1,11 +1,10 @@
 """Integration tests for core pipeline functionality."""
-import pytest
-
 import json
 import shutil
 import tempfile
 from pathlib import Path
 
+import pytest
 import typer
 
 from hugo_template_dependencies.cli import analyze

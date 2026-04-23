@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ .Title }} - Base Theme</title>
+</head>
+<body>
+    {{ partial "base-header.html" . }}
+    {{ block "main" . }}{{ end }}
+    {{ partial "base-footer.html" . }}
+</body>
+</html>

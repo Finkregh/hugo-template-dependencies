@@ -341,11 +341,10 @@ class HugoConfigParser:
                         resolved_with_basename,
                     )
                     return resolved_with_basename
-                else:
-                    logger.debug(
-                        "  ✗ Local path with basename does not exist: %s",
-                        resolved_with_basename,
-                    )
+                logger.debug(
+                    "  ✗ Local path with basename does not exist: %s",
+                    resolved_with_basename,
+                )
 
             # Try original path without basename
             resolved_path = (project_path / module_path).resolve()
@@ -482,6 +481,17 @@ class HugoConfigParser:
                             hierarchical_base,
                         )
                         return hierarchical_base
+
+        # Exact version match failed — if the version looks like a branch name
+        # (non-semver), Hugo resolves it to a Go pseudo-version in the cache
+        # (e.g., "refactor" → "v0.10.3-0.20260423161051-2a7444d93f21").
+        # Fall back to scanning the cache for any matching module directory.
+        if not version.startswith("v") or not any(c.isdigit() for c in version):
+            logger.debug(
+                "  Version '%s' looks like a branch name, falling back to cache scan",
+                version,
+            )
+            return self._scan_cache_for_module(cache_base, module_path, preferred_version=None)
 
         logger.debug("  ✗ Not found in any cache format")
         return None

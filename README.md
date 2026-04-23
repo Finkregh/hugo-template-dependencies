@@ -129,6 +129,159 @@ graph TD
     class B,C,D partial
 ```
 
+### Real-World Example: Hugo Documentation Site
+
+Analysis of [gohugoio/hugoDocs](https://github.com/gohugoio/hugoDocs) — 84 templates, 48 dependencies:
+
+```mermaid
+graph TD
+    builtin_single["single.html"]:::template
+    builtin_home["home.html"]:::template
+    builtin_list["list.html"]:::template
+    builtin_404["404.html"]:::template
+    builtin_list.rss["list.rss.xml"]:::template
+    builtin_baseof["baseof.html"]:::template
+    builtin_markup_render_link["_markup/render-link.html"]:::template
+    builtin_markup_render_codeblock["_markup/render-codeblock.html"]:::template
+    builtin_markup_render_blockquote["_markup/render-blockquote.html"]:::template
+    builtin_markup_render_table["_markup/render-table.html"]:::template
+    builtin_markup_render_passthrough["_markup/render-passthrough.html"]:::template
+    builtin_shortcodes_per_lang_config_keys["_shortcodes/per-lang-config-keys.html"]
+    builtin_shortcodes_code_toggle["_shortcodes/code-toggle.html"]
+    builtin_shortcodes_chroma_lexers["_shortcodes/chroma-lexers.html"]
+    builtin_shortcodes_img["_shortcodes/img.html"]
+    builtin_shortcodes_imgproc["_shortcodes/imgproc.html"]
+    builtin_shortcodes_datatable["_shortcodes/datatable.html"]
+    builtin_shortcodes_include["_shortcodes/include.html"]
+    builtin_shortcodes_new_in["_shortcodes/new-in.html"]
+    builtin_shortcodes_glossary["_shortcodes/glossary.html"]
+    builtin_shortcodes_glossary_term["_shortcodes/glossary-term.html"]
+    builtin_shortcodes_deprecated_in["_shortcodes/deprecated-in.html"]
+    builtin_shortcodes_syntax_highlighting_styles["_shortcodes/syntax-highlighting-styles.html"]
+    builtin_shortcodes_module_mounts_note["_shortcodes/module-mounts-note.html"]
+    builtin_shortcodes_list_pages_in_section["_shortcodes/list-pages-in-section.html"]
+    builtin_shortcodes_quick_reference["_shortcodes/quick-reference.html"]
+    builtin_shortcodes_root_configuration_keys["_shortcodes/root-configuration-keys.html"]
+    builtin_shortcodes_eturl["_shortcodes/eturl.html"]
+    builtin_shortcodes_newtemplatesystem["_shortcodes/newtemplatesystem.html"]
+    builtin_shortcodes_hl["_shortcodes/hl.html"]
+    builtin_partials_docs_functions_signatures["_partials/docs/functions-signatures.html"]:::partial
+    builtin_partials_docs_functions_return_type["_partials/docs/functions-return-type.html"]:::partial
+    builtin_partials_docs_functions_aliases["_partials/docs/functions-aliases.html"]:::partial
+    builtin_partials_opengraph_opengraph["_partials/opengraph/opengraph.html"]:::partial
+    builtin_partials_opengraph_get_featured_image["_partials/opengraph/get-featured-image.html"]:::partial
+    builtin_partials_layouts_toc["_partials/layouts/toc.html"]:::partial
+    builtin_partials_layouts_explorer["_partials/layouts/explorer.html"]:::partial
+    builtin_partials_layouts_breadcrumbs["_partials/layouts/breadcrumbs.html"]:::partial
+    builtin_partials_layouts_docsheader["_partials/layouts/docsheader.html"]:::partial
+    builtin_partials_layouts_templates["_partials/layouts/templates.html"]:::partial
+    builtin_partials_layouts_in_this_section["_partials/layouts/in-this-section.html"]:::partial
+    builtin_partials_layouts_related["_partials/layouts/related.html"]:::partial
+    builtin_partials_layouts_page_edit["_partials/layouts/page-edit.html"]:::partial
+    builtin_partials_layouts_footer["_partials/layouts/footer.html"]:::partial
+    builtin_partials_layouts_icons["_partials/layouts/icons.html"]:::partial
+    builtin_partials_layouts_date["_partials/layouts/date.html"]:::partial
+    builtin_partials_helpers_gtag["_partials/helpers/gtag.html"]:::partial
+    builtin_partials_helpers_picture["_partials/helpers/picture.html"]:::partial
+    builtin_partials_helpers_linkjs["_partials/helpers/linkjs.html"]:::partial
+    builtin_partials_helpers_linkcss["_partials/helpers/linkcss.html"]:::partial
+    builtin_partials_helpers_funcs_get_remote_data["_partials/helpers/funcs/get-remote-data.html"]:::partial
+    builtin_partials_helpers_funcs_get_github_info["_partials/helpers/funcs/get-github-info.html"]:::partial
+    builtin_partials_helpers_funcs_color_from_string["_partials/helpers/funcs/color-from-string.html"]:::partial
+    builtin_partials_helpers_validation_validate_keywords["_partials/helpers/validation/validate-keywords.html"]:::partial
+    builtin_partials_helpers_debug_list_item_metadata["_partials/helpers/debug/list-item-metadata.html"]:::partial
+    builtin_partials_layouts_blocks_alert["_partials/layouts/blocks/alert.html"]:::partial
+    builtin_partials_layouts_blocks_modal["_partials/layouts/blocks/modal.html"]:::partial
+    builtin_partials_layouts_home_opensource["_partials/layouts/home/opensource.html"]:::partial
+    builtin_partials_layouts_home_features["_partials/layouts/home/features.html"]:::partial
+    builtin_partials_layouts_home_sponsors["_partials/layouts/home/sponsors.html"]:::partial
+    builtin_partials_layouts_search_button["_partials/layouts/search/button.html"]:::partial
+    builtin_partials_layouts_search_results["_partials/layouts/search/results.html"]:::partial
+    builtin_partials_layouts_search_input["_partials/layouts/search/input.html"]:::partial
+    builtin_partials_layouts_search_algolialogo["_partials/layouts/search/algolialogo.html"]:::partial
+    builtin_partials_layouts_head_head_js["_partials/layouts/head/head-js.html"]:::partial
+    builtin_partials_layouts_head_head["_partials/layouts/head/head.html"]:::partial
+    builtin_partials_layouts_hooks_body_end["_partials/layouts/hooks/body-end.html"]:::partial
+    builtin_partials_layouts_hooks_body_start["_partials/layouts/hooks/body-start.html"]:::partial
+    builtin_partials_layouts_hooks_body_main_start["_partials/layouts/hooks/body-main-start.html"]:::partial
+    builtin_partials_layouts_header_mobilemenu["_partials/layouts/header/mobilemenu.html"]:::partial
+    builtin_partials_layouts_header_mastodon["_partials/layouts/header/mastodon.html"]:::partial
+    builtin_partials_layouts_header_githubstars["_partials/layouts/header/githubstars.html"]:::partial
+    builtin_partials_layouts_header_qr["_partials/layouts/header/qr.html"]:::partial
+    builtin_partials_layouts_header_theme["_partials/layouts/header/theme.html"]:::partial
+    builtin_partials_layouts_header_header["_partials/layouts/header/header.html"]:::partial
+    builtin_partials_schema["&lt;builtin&gt;/_partials/schema.html"]:::partial
+    builtin_partials_twitter_cards["&lt;builtin&gt;/_partials/twitter_cards.html"]:::partial
+    builtin_single -->|includes| builtin_partials_layouts_docsheader
+    builtin_single -->|includes| builtin_partials_layouts_date
+    builtin_single -->|includes| builtin_partials_helpers_funcs_color_from_string
+    builtin_single -->|includes| builtin_partials_docs_functions_signatures
+    builtin_single -->|includes| builtin_partials_docs_functions_return_type
+    builtin_single -->|includes| builtin_partials_docs_functions_aliases
+    builtin_single -->|includes| builtin_partials_layouts_page_edit
+    builtin_single -->|includes| builtin_partials_layouts_related
+    builtin_single -->|includes| builtin_partials_layouts_toc
+    builtin_single -->|includes| builtin_partials_layouts_in_this_section
+    builtin_home -->|includes| builtin_partials_layouts_home_opensource
+    builtin_home -->|includes| builtin_partials_layouts_home_sponsors
+    builtin_home -->|includes| builtin_partials_layouts_home_features
+    builtin_home -->|includes| builtin_partials_layouts_search_button
+    builtin_list -->|includes| builtin_partials_layouts_docsheader
+    builtin_list -->|includes| builtin_partials_layouts_date
+    builtin_list -->|includes| builtin_partials_helpers_debug_list_item_metadata
+    builtin_baseof -->|includes| builtin_partials_layouts_head_head_js
+    builtin_baseof -->|includes| builtin_partials_helpers_linkcss
+    builtin_baseof -->|includes| builtin_partials_layouts_head_head
+    builtin_baseof -->|includes| builtin_partials_layouts_hooks_body_start
+    builtin_baseof -->|includes| builtin_partials_layouts_header_header
+    builtin_baseof -->|includes| builtin_partials_layouts_hooks_body_main_start
+    builtin_baseof -->|includes| builtin_partials_layouts_icons
+    builtin_baseof -->|includes| builtin_partials_layouts_templates
+    builtin_baseof -->|includes| builtin_partials_layouts_footer
+    builtin_baseof -->|includes| builtin_partials_layouts_hooks_body_end
+    builtin_markup_render_link -->|includes| builtin_markup_render_link
+    builtin_markup_render_blockquote -->|includes| builtin_partials_layouts_blocks_alert
+    builtin_shortcodes_img -->|includes| builtin_shortcodes_img
+    builtin_shortcodes_newtemplatesystem -->|includes| builtin_partials_layouts_blocks_alert
+    builtin_partials_opengraph_opengraph -->|includes| builtin_partials_opengraph_get_featured_image
+    builtin_partials_layouts_toc -->|includes| builtin_partials_layouts_toc
+    builtin_partials_layouts_explorer -->|includes| builtin_partials_layouts_explorer
+    builtin_partials_layouts_breadcrumbs -->|includes| builtin_partials_layouts_breadcrumbs
+    builtin_partials_layouts_docsheader -->|includes| builtin_partials_layouts_breadcrumbs
+    builtin_partials_layouts_footer -->|includes| builtin_partials_layouts_home_sponsors
+    builtin_partials_layouts_home_opensource -->|includes| builtin_partials_helpers_picture
+    builtin_partials_layouts_search_input -->|includes| builtin_partials_layouts_search_button
+    builtin_partials_layouts_search_input -->|includes| builtin_partials_layouts_search_results
+    builtin_partials_layouts_head_head_js -->|includes| builtin_partials_helpers_linkjs
+    builtin_partials_layouts_head_head -->|includes| builtin_partials_opengraph_opengraph
+    builtin_partials_layouts_head_head -->|includes| builtin_partials_schema
+    builtin_partials_layouts_head_head -->|includes| builtin_partials_twitter_cards
+    builtin_partials_layouts_head_head -->|includes| builtin_partials_helpers_gtag
+    builtin_partials_layouts_hooks_body_end -->|includes| builtin_partials_helpers_validation_validate_keywords
+    builtin_partials_layouts_header_qr -->|includes| builtin_partials_layouts_header_qr
+    builtin_partials_layouts_header_qr -->|includes| builtin_partials_layouts_blocks_modal
+    builtin_partials_layouts_header_header -->|includes| builtin_partials_layouts_search_input
+    builtin_partials_layouts_header_header -->|includes| builtin_partials_layouts_header_theme
+    builtin_partials_layouts_header_header -->|includes| builtin_partials_layouts_header_qr
+    builtin_partials_layouts_header_header -->|includes| builtin_partials_layouts_header_githubstars
+    builtin_partials_layouts_header_header -->|includes| builtin_partials_layouts_header_mastodon
+    builtin_partials_layouts_header_header -->|includes| builtin_partials_layouts_header_mobilemenu
+
+    subgraph Legend
+        Template:::template
+        Partial:::partial
+        block:::block
+        module:::block
+    end
+
+classDef template fill:#00af00,stroke:#01579b,stroke-width:2px
+classDef partial fill:#af0000,stroke:#4a148c,stroke-width:2px
+classDef block fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+classDef module fill:#fff3e0,stroke:#e65100,stroke-width:2px
+```
+
+More examples: [Docsy](examples/example.docsy.mmd) | [Blowfish](examples/example.blowfish.mmd) | [Hugo Docs](examples/example.hugo.mmd)
+
 ## Command Line Options
 
 ### Core Options

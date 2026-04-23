@@ -1,0 +1,439 @@
+%%{
+  init: {
+    "layout": "elk"
+  }
+}%%
+
+graph TD
+    builtin_shortcodes_theme_switcher["shortcodes/theme-switcher.html"]
+    builtin_shortcodes_icon_ref["shortcodes/icon-ref.html"]
+    builtin_partials_recent_articles_demo["partials/recent-articles-demo.html"]:::partial
+    builtin_partials_extend_footer["partials/extend-footer.html"]:::partial
+    builtin_partials_home_custom["partials/home/custom.html"]:::partial
+    builtin_index["index.html"]:::template
+    builtin_404["404.html"]:::template
+    builtin_robots["robots.txt"]:::template
+    builtin_shortcodes_forgejo["shortcodes/forgejo.html"]
+    builtin_shortcodes_gitea["shortcodes/gitea.html"]
+    builtin_shortcodes_badge["shortcodes/badge.html"]
+    builtin_shortcodes_figure["shortcodes/figure.html"]
+    builtin_shortcodes_codeimporter["shortcodes/codeimporter.html"]
+    builtin_shortcodes_typeit["shortcodes/typeit.html"]
+    builtin_shortcodes_github["shortcodes/github.html"]
+    builtin_shortcodes_gist["shortcodes/gist.html"]
+    builtin_shortcodes_screenshot["shortcodes/screenshot.html"]
+    builtin_shortcodes_video["shortcodes/video.html"]
+    builtin_shortcodes_katex["shortcodes/katex.html"]
+    builtin_shortcodes_list["shortcodes/list.html"]
+    builtin_shortcodes_accordion["shortcodes/accordion.html"]
+    builtin_shortcodes_tabs["shortcodes/tabs.html"]
+    builtin_shortcodes_article["shortcodes/article.html"]
+    builtin_shortcodes_timeline["shortcodes/timeline.html"]
+    builtin_shortcodes_swatches["shortcodes/swatches.html"]
+    builtin_shortcodes_button["shortcodes/button.html"]
+    builtin_shortcodes_carousel["shortcodes/carousel.html"]
+    builtin_shortcodes_lead["shortcodes/lead.html"]
+    builtin_shortcodes_icon["shortcodes/icon.html"]
+    builtin_shortcodes_accordionItem["shortcodes/accordionItem.html"]
+    builtin_shortcodes_rtl["shortcodes/rtl.html"]
+    builtin_shortcodes_chart["shortcodes/chart.html"]
+    builtin_shortcodes_youtubeLite["shortcodes/youtubeLite.html"]
+    builtin_shortcodes_gallery["shortcodes/gallery.html"]
+    builtin_shortcodes_alert["shortcodes/alert.html"]
+    builtin_shortcodes_codeberg["shortcodes/codeberg.html"]
+    builtin_shortcodes_keywordList["shortcodes/keywordList.html"]
+    builtin_shortcodes_huggingface["shortcodes/huggingface.html"]
+    builtin_shortcodes_ltr["shortcodes/ltr.html"]
+    builtin_shortcodes_mermaid["shortcodes/mermaid.html"]
+    builtin_shortcodes_mdimporter["shortcodes/mdimporter.html"]
+    builtin_shortcodes_timelineItem["shortcodes/timelineItem.html"]
+    builtin_shortcodes_tab["shortcodes/tab.html"]
+    builtin_shortcodes_keyword["shortcodes/keyword.html"]
+    builtin_shortcodes_gitlab["shortcodes/gitlab.html"]
+    builtin_default_single["_default/single.html"]:::template
+    builtin_default_rss["_default/rss.xml"]:::template
+    builtin_default_list["_default/list.html"]:::template
+    builtin_default_terms["_default/terms.html"]:::template
+    builtin_default_baseof["_default/baseof.html"]:::template
+    builtin_default_sitemap["_default/sitemap.xml"]:::template
+    builtin_default_term["_default/term.html"]:::template
+    builtin_default_index["_default/index.json"]:::template
+    builtin_default_simple["_default/simple.html"]:::template
+    builtin_partials_badge["partials/badge.html"]:::partial
+    builtin_partials_init["partials/init.html"]:::partial
+    builtin_partials_pagination["partials/pagination.html"]:::partial
+    builtin_partials_toc["partials/toc.html"]:::partial
+    builtin_partials_schema["partials/schema.html"]:::partial
+    builtin_partials_breadcrumbs["partials/breadcrumbs.html"]:::partial
+    builtin_partials_icon["partials/icon.html"]:::partial
+    builtin_partials_author["partials/author.html"]:::partial
+    builtin_partials_contributors["partials/contributors.html"]:::partial
+    builtin_partials_vendor["partials/vendor.html"]:::partial
+    builtin_partials_related["partials/related.html"]:::partial
+    builtin_partials_head["partials/head.html"]:::partial
+    builtin_partials_article_pagination["partials/article-pagination.html"]:::partial
+    builtin_partials_author_links["partials/author-links.html"]:::partial
+    builtin_partials_search["partials/search.html"]:::partial
+    builtin_partials_footer["partials/footer.html"]:::partial
+    builtin_partials_sponsors["partials/sponsors.html"]:::partial
+    builtin_partials_author_extra["partials/author-extra.html"]:::partial
+    builtin_partials_sharing_links["partials/sharing-links.html"]:::partial
+    builtin_partials_scroll_to_top["partials/scroll-to-top.html"]:::partial
+    builtin_partials_series_series_base["partials/series/series_base.html"]:::partial
+    builtin_partials_series_series["partials/series/series.html"]:::partial
+    builtin_partials_series_series_closed["partials/series/series-closed.html"]:::partial
+    builtin_partials_home_hero["partials/home/hero.html"]:::partial
+    builtin_partials_home_profile["partials/home/profile.html"]:::partial
+    builtin_partials_home_page["partials/home/page.html"]:::partial
+    builtin_partials_home_card["partials/home/card.html"]:::partial
+    builtin_partials_home_background["partials/home/background.html"]:::partial
+    builtin_partials_term_link_text["partials/term-link/text.html"]:::partial
+    builtin_partials_term_link_card["partials/term-link/card.html"]:::partial
+    builtin_partials_article_meta_basic["partials/article-meta/basic.html"]:::partial
+    builtin_partials_article_meta_list["partials/article-meta/list.html"]:::partial
+    builtin_partials_article_meta_taxonomy["partials/article-meta/taxonomy.html"]:::partial
+    builtin_partials_article_meta_term["partials/article-meta/term.html"]:::partial
+    builtin_partials_meta_likes_button["partials/meta/likes_button.html"]:::partial
+    builtin_partials_meta_date_updated["partials/meta/date-updated.html"]:::partial
+    builtin_partials_meta_word_count["partials/meta/word-count.html"]:::partial
+    builtin_partials_meta_edit["partials/meta/edit.html"]:::partial
+    builtin_partials_meta_reading_time["partials/meta/reading-time.html"]:::partial
+    builtin_partials_meta_likes["partials/meta/likes.html"]:::partial
+    builtin_partials_meta_zen_mode["partials/meta/zen-mode.html"]:::partial
+    builtin_partials_meta_date["partials/meta/date.html"]:::partial
+    builtin_partials_meta_views["partials/meta/views.html"]:::partial
+    builtin_partials_recent_articles_list["partials/recent-articles/list.html"]:::partial
+    builtin_partials_recent_articles_cardview_fullwidth["partials/recent-articles/cardview-fullwidth.html"]:::partial
+    builtin_partials_recent_articles_main["partials/recent-articles/main.html"]:::partial
+    builtin_partials_recent_articles_cardview["partials/recent-articles/cardview.html"]:::partial
+    builtin_partials_article_link_card_related["partials/article-link/card-related.html"]:::partial
+    builtin_partials_article_link_card["partials/article-link/card.html"]:::partial
+    builtin_partials_article_link_simple["partials/article-link/simple.html"]:::partial
+    builtin_partials_article_link_shortcode["partials/article-link/_shortcode.html"]:::partial
+    builtin_partials_functions_date["partials/functions/date.html"]:::partial
+    builtin_partials_functions_uid["partials/functions/uid.html"]:::partial
+    builtin_partials_hero_basic["partials/hero/basic.html"]:::partial
+    builtin_partials_hero_big["partials/hero/big.html"]:::partial
+    builtin_partials_hero_background["partials/hero/background.html"]:::partial
+    builtin_partials_hero_thumbAndBackground["partials/hero/thumbAndBackground.html"]:::partial
+    builtin_partials_header_basic["partials/header/basic.html"]:::partial
+    builtin_partials_header_fixed_fill["partials/header/fixed-fill.html"]:::partial
+    builtin_partials_header_fixed["partials/header/fixed.html"]:::partial
+    builtin_partials_header_fixed_gradient["partials/header/fixed-gradient.html"]:::partial
+    builtin_partials_header_fixed_fill_blur["partials/header/fixed-fill-blur.html"]:::partial
+    builtin_partials_analytics_seline["partials/analytics/seline.html"]:::partial
+    builtin_partials_analytics_umami["partials/analytics/umami.html"]:::partial
+    builtin_partials_analytics_ga["partials/analytics/ga.html"]:::partial
+    builtin_partials_analytics_fathom["partials/analytics/fathom.html"]:::partial
+    builtin_partials_analytics_main["partials/analytics/main.html"]:::partial
+    builtin_partials_header_components_desktop_menu["partials/header/components/desktop-menu.html"]:::partial
+    builtin_partials_header_components_mobile_menu["partials/header/components/mobile-menu.html"]:::partial
+    builtin_partials_header_components_translations["partials/header/components/translations.html"]:::partial
+    builtin_partials_header_components_a11y["partials/header/components/a11y.html"]:::partial
+    builtin_partials_hugo_embedded_shortcodes_figure_default["partials/hugo-embedded/shortcodes/figure-default.html"]:::partial
+    builtin_partials_impls_hooks_admonition_maps["partials/impls/hooks/admonition-maps.html"]:::partial
+    builtin_default_markup_render_link["_default/_markup/render-link.html"]:::template
+    builtin_default_markup_render_image["_default/_markup/render-image.html"]:::template
+    builtin_default_markup_render_codeblock["_default/_markup/render-codeblock.html"]:::template
+    builtin_default_markup_render_blockquote["_default/_markup/render-blockquote.html"]:::template
+    builtin_default_markup_render_heading["_default/_markup/render-heading.html"]:::template
+    builtin_comments["comments.html"]
+    builtin_extend_head_uncached["extend-head-uncached.html"]
+    builtin_partials_opengraph["<builtin>/_partials/opengraph.html"]:::partial
+    builtin_partials_twitter_cards["<builtin>/_partials/twitter_cards.html"]:::partial
+    builtin_extend_article_link["extend-article-link.html"]
+    builtin_shortcodes_icon_ref -->|includes| builtin_partials_icon
+    builtin_partials_recent_articles_demo -->|includes| builtin_partials_recent_articles_cardview
+    builtin_partials_recent_articles_demo -->|includes| builtin_partials_recent_articles_cardview_fullwidth
+    builtin_partials_recent_articles_demo -->|includes| builtin_partials_recent_articles_list
+    builtin_partials_home_custom -->|includes| builtin_partials_home_background
+    builtin_partials_home_custom -->|includes| builtin_partials_home_hero
+    builtin_partials_home_custom -->|includes| builtin_partials_home_profile
+    builtin_partials_home_custom -->|includes| builtin_partials_home_card
+    builtin_partials_home_custom -->|includes| builtin_partials_home_page
+    builtin_partials_home_custom -->|includes| builtin_partials_sponsors
+    builtin_partials_home_custom -->|includes| builtin_partials_contributors
+    builtin_partials_home_custom -->|includes| builtin_partials_recent_articles_demo
+    builtin_index -->|includes| builtin_partials_home_profile
+    builtin_shortcodes_forgejo -->|includes| builtin_partials_icon
+    builtin_shortcodes_gitea -->|includes| builtin_partials_icon
+    builtin_shortcodes_badge -->|includes| builtin_partials_badge
+    builtin_shortcodes_figure -->|includes| builtin_partials_hugo_embedded_shortcodes_figure_default
+    builtin_shortcodes_github -->|includes| builtin_partials_icon
+    builtin_shortcodes_list -->|includes| builtin_partials_article_link_card
+    builtin_shortcodes_list -->|includes| builtin_partials_article_link_simple
+    builtin_shortcodes_tabs -->|includes| builtin_partials_icon
+    builtin_shortcodes_article -->|includes| builtin_partials_article_link_shortcode
+    builtin_shortcodes_accordionItem -->|includes| builtin_partials_icon
+    builtin_shortcodes_alert -->|includes| builtin_partials_icon
+    builtin_shortcodes_codeberg -->|includes| builtin_partials_icon
+    builtin_shortcodes_huggingface -->|includes| builtin_partials_icon
+    builtin_shortcodes_huggingface -->|includes| builtin_shortcodes_huggingface
+    builtin_shortcodes_timelineItem -->|includes| builtin_partials_icon
+    builtin_shortcodes_timelineItem -->|includes| builtin_partials_badge
+    builtin_shortcodes_keyword -->|includes| builtin_partials_icon
+    builtin_shortcodes_gitlab -->|includes| builtin_partials_icon
+    builtin_default_single -->|includes| builtin_partials_hero_basic
+    builtin_default_single -->|includes| builtin_partials_breadcrumbs
+    builtin_default_single -->|includes| builtin_partials_article_meta_basic
+    builtin_default_single -->|includes| builtin_partials_toc
+    builtin_default_single -->|includes| builtin_partials_series_series
+    builtin_default_single -->|includes| builtin_partials_series_series_closed
+    builtin_default_single -->|includes| builtin_partials_sharing_links
+    builtin_default_single -->|includes| builtin_partials_related
+    builtin_default_single -->|includes| builtin_partials_article_pagination
+    builtin_default_single -->|includes| builtin_comments
+    builtin_default_single -->|includes| builtin_partials_author
+    builtin_default_single -->|includes| builtin_partials_author_extra
+    builtin_default_single -->|includes| builtin_default_single
+    builtin_default_list -->|includes| builtin_partials_hero_basic
+    builtin_default_list -->|includes| builtin_partials_breadcrumbs
+    builtin_default_list -->|includes| builtin_partials_article_meta_list
+    builtin_default_list -->|includes| builtin_partials_toc
+    builtin_default_list -->|includes| builtin_partials_article_link_simple
+    builtin_default_list -->|includes| builtin_partials_article_link_card
+    builtin_default_list -->|includes| builtin_partials_pagination
+    builtin_default_terms -->|includes| builtin_partials_hero_basic
+    builtin_default_terms -->|includes| builtin_partials_breadcrumbs
+    builtin_default_terms -->|includes| builtin_partials_article_meta_taxonomy
+    builtin_default_terms -->|includes| builtin_partials_term_link_card
+    builtin_default_terms -->|includes| builtin_partials_term_link_text
+    builtin_default_baseof -->|includes| builtin_partials_head
+    builtin_default_baseof -->|includes| builtin_partials_header_basic
+    builtin_default_baseof -->|includes| builtin_partials_scroll_to_top
+    builtin_default_baseof -->|includes| builtin_partials_footer
+    builtin_default_baseof -->|includes| builtin_partials_search
+    builtin_default_term -->|includes| builtin_partials_hero_basic
+    builtin_default_term -->|includes| builtin_partials_breadcrumbs
+    builtin_default_term -->|includes| builtin_partials_article_meta_term
+    builtin_default_term -->|includes| builtin_partials_article_link_simple
+    builtin_default_term -->|includes| builtin_partials_article_link_card
+    builtin_default_term -->|includes| builtin_partials_pagination
+    builtin_default_simple -->|includes| builtin_partials_breadcrumbs
+    builtin_default_simple -->|includes| builtin_partials_sharing_links
+    builtin_partials_breadcrumbs -->|includes| builtin_partials_breadcrumbs
+    builtin_partials_contributors -->|includes| builtin_partials_icon
+    builtin_partials_vendor -->|includes| builtin_partials_vendor
+    builtin_partials_related -->|includes| builtin_partials_article_link_card_related
+    builtin_partials_head -->|includes| builtin_partials_vendor
+    builtin_partials_head -->|includes| builtin_partials_schema
+    builtin_partials_head -->|includes| builtin_partials_analytics_main
+    builtin_partials_head -->|includes| builtin_extend_head_uncached
+    builtin_partials_head -->|includes| builtin_partials_opengraph
+    builtin_partials_head -->|includes| builtin_partials_twitter_cards
+    builtin_partials_article_pagination -->|includes| builtin_partials_meta_date
+    builtin_partials_author_links -->|includes| builtin_partials_icon
+    builtin_partials_search -->|includes| builtin_partials_icon
+    builtin_partials_footer -->|includes| builtin_partials_icon
+    builtin_partials_sponsors -->|includes| builtin_partials_icon
+    builtin_partials_author_extra -->|includes| builtin_partials_icon
+    builtin_partials_sharing_links -->|includes| builtin_partials_icon
+    builtin_partials_series_series -->|includes| builtin_partials_series_series_base
+    builtin_partials_series_series_closed -->|includes| builtin_partials_series_series_base
+    builtin_partials_home_hero -->|includes| builtin_partials_icon
+    builtin_partials_home_hero -->|includes| builtin_partials_recent_articles_main
+    builtin_partials_home_profile -->|includes| builtin_partials_recent_articles_main
+    builtin_partials_home_page -->|includes| builtin_partials_recent_articles_main
+    builtin_partials_home_card -->|includes| builtin_partials_recent_articles_main
+    builtin_partials_home_background -->|includes| builtin_partials_icon
+    builtin_partials_home_background -->|includes| builtin_partials_recent_articles_main
+    builtin_partials_article_meta_basic -->|includes| builtin_partials_badge
+    builtin_partials_meta_likes_button -->|includes| builtin_partials_icon
+    builtin_partials_meta_edit -->|includes| builtin_partials_icon
+    builtin_partials_meta_likes -->|includes| builtin_partials_icon
+    builtin_partials_meta_zen_mode -->|includes| builtin_partials_icon
+    builtin_partials_meta_views -->|includes| builtin_partials_icon
+    builtin_partials_recent_articles_list -->|includes| builtin_partials_article_link_simple
+    builtin_partials_recent_articles_cardview_fullwidth -->|includes| builtin_partials_article_link_card
+    builtin_partials_recent_articles_main -->|includes| builtin_partials_recent_articles_cardview
+    builtin_partials_recent_articles_main -->|includes| builtin_partials_recent_articles_cardview_fullwidth
+    builtin_partials_recent_articles_main -->|includes| builtin_partials_recent_articles_list
+    builtin_partials_recent_articles_cardview -->|includes| builtin_partials_article_link_card
+    builtin_partials_article_link_card_related -->|includes| builtin_partials_badge
+    builtin_partials_article_link_card_related -->|includes| builtin_partials_article_meta_basic
+    builtin_partials_article_link_card -->|includes| builtin_partials_badge
+    builtin_partials_article_link_card -->|includes| builtin_partials_article_meta_basic
+    builtin_partials_article_link_simple -->|includes| builtin_partials_badge
+    builtin_partials_article_link_simple -->|includes| builtin_extend_article_link
+    builtin_partials_article_link_simple -->|includes| builtin_partials_article_meta_basic
+    builtin_partials_article_link_shortcode -->|includes| builtin_partials_badge
+    builtin_partials_article_link_shortcode -->|includes| builtin_extend_article_link
+    builtin_partials_article_link_shortcode -->|includes| builtin_partials_article_meta_basic
+    builtin_partials_header_basic -->|includes| builtin_partials_header_components_desktop_menu
+    builtin_partials_header_basic -->|includes| builtin_partials_header_components_mobile_menu
+    builtin_partials_header_basic -->|includes| builtin_partials_icon
+    builtin_partials_header_fixed_fill -->|includes| builtin_partials_header_basic
+    builtin_partials_header_fixed -->|includes| builtin_partials_header_basic
+    builtin_partials_header_fixed_gradient -->|includes| builtin_partials_header_basic
+    builtin_partials_header_fixed_fill_blur -->|includes| builtin_partials_header_basic
+    builtin_partials_analytics_main -->|includes| builtin_partials_analytics_fathom
+    builtin_partials_analytics_main -->|includes| builtin_partials_analytics_ga
+    builtin_partials_analytics_main -->|includes| builtin_partials_analytics_umami
+    builtin_partials_analytics_main -->|includes| builtin_partials_analytics_seline
+    builtin_partials_header_components_desktop_menu -->|includes| builtin_partials_header_components_translations
+    builtin_partials_header_components_desktop_menu -->|includes| builtin_partials_header_components_a11y
+    builtin_partials_header_components_desktop_menu -->|includes| builtin_partials_icon
+    builtin_partials_header_components_desktop_menu -->|includes| builtin_partials_header_components_desktop_menu
+    builtin_partials_header_components_mobile_menu -->|includes| builtin_partials_icon
+    builtin_partials_header_components_mobile_menu -->|includes| builtin_partials_header_components_translations
+    builtin_partials_header_components_mobile_menu -->|includes| builtin_partials_header_components_a11y
+    builtin_partials_header_components_mobile_menu -->|includes| builtin_partials_header_components_mobile_menu
+    builtin_partials_header_components_translations -->|includes| builtin_partials_icon
+    builtin_partials_header_components_a11y -->|includes| builtin_partials_icon
+    builtin_default_markup_render_image -->|includes| builtin_default_markup_render_image
+    builtin_default_markup_render_blockquote -->|includes| builtin_partials_icon
+    subgraph builtin_templates ["Builtin Templates"]
+        builtin_shortcodes_theme_switcher
+        builtin_shortcodes_icon_ref
+        builtin_partials_recent_articles_demo
+        builtin_partials_extend_footer
+        builtin_partials_home_custom
+        builtin_index
+        builtin_404
+        builtin_robots
+        builtin_shortcodes_forgejo
+        builtin_shortcodes_gitea
+        builtin_shortcodes_badge
+        builtin_shortcodes_figure
+        builtin_shortcodes_codeimporter
+        builtin_shortcodes_typeit
+        builtin_shortcodes_github
+        builtin_shortcodes_gist
+        builtin_shortcodes_screenshot
+        builtin_shortcodes_video
+        builtin_shortcodes_katex
+        builtin_shortcodes_list
+        builtin_shortcodes_accordion
+        builtin_shortcodes_tabs
+        builtin_shortcodes_article
+        builtin_shortcodes_timeline
+        builtin_shortcodes_swatches
+        builtin_shortcodes_button
+        builtin_shortcodes_carousel
+        builtin_shortcodes_lead
+        builtin_shortcodes_icon
+        builtin_shortcodes_accordionItem
+        builtin_shortcodes_rtl
+        builtin_shortcodes_chart
+        builtin_shortcodes_youtubeLite
+        builtin_shortcodes_gallery
+        builtin_shortcodes_alert
+        builtin_shortcodes_codeberg
+        builtin_shortcodes_keywordList
+        builtin_shortcodes_huggingface
+        builtin_shortcodes_ltr
+        builtin_shortcodes_mermaid
+        builtin_shortcodes_mdimporter
+        builtin_shortcodes_timelineItem
+        builtin_shortcodes_tab
+        builtin_shortcodes_keyword
+        builtin_shortcodes_gitlab
+        builtin_default_single
+        builtin_default_rss
+        builtin_default_list
+        builtin_default_terms
+        builtin_default_baseof
+        builtin_default_sitemap
+        builtin_default_term
+        builtin_default_index
+        builtin_default_simple
+        builtin_partials_badge
+        builtin_partials_init
+        builtin_partials_pagination
+        builtin_partials_toc
+        builtin_partials_schema
+        builtin_partials_breadcrumbs
+        builtin_partials_icon
+        builtin_partials_author
+        builtin_partials_contributors
+        builtin_partials_vendor
+        builtin_partials_related
+        builtin_partials_head
+        builtin_partials_article_pagination
+        builtin_partials_author_links
+        builtin_partials_search
+        builtin_partials_footer
+        builtin_partials_sponsors
+        builtin_partials_author_extra
+        builtin_partials_sharing_links
+        builtin_partials_scroll_to_top
+        builtin_partials_series_series_base
+        builtin_partials_series_series
+        builtin_partials_series_series_closed
+        builtin_partials_home_hero
+        builtin_partials_home_profile
+        builtin_partials_home_page
+        builtin_partials_home_card
+        builtin_partials_home_background
+        builtin_partials_term_link_text
+        builtin_partials_term_link_card
+        builtin_partials_article_meta_basic
+        builtin_partials_article_meta_list
+        builtin_partials_article_meta_taxonomy
+        builtin_partials_article_meta_term
+        builtin_partials_meta_likes_button
+        builtin_partials_meta_date_updated
+        builtin_partials_meta_word_count
+        builtin_partials_meta_edit
+        builtin_partials_meta_reading_time
+        builtin_partials_meta_likes
+        builtin_partials_meta_zen_mode
+        builtin_partials_meta_date
+        builtin_partials_meta_views
+        builtin_partials_recent_articles_list
+        builtin_partials_recent_articles_cardview_fullwidth
+        builtin_partials_recent_articles_main
+        builtin_partials_recent_articles_cardview
+        builtin_partials_article_link_card_related
+        builtin_partials_article_link_card
+        builtin_partials_article_link_simple
+        builtin_partials_article_link_shortcode
+        builtin_partials_functions_date
+        builtin_partials_functions_uid
+        builtin_partials_hero_basic
+        builtin_partials_hero_big
+        builtin_partials_hero_background
+        builtin_partials_hero_thumbAndBackground
+        builtin_partials_header_basic
+        builtin_partials_header_fixed_fill
+        builtin_partials_header_fixed
+        builtin_partials_header_fixed_gradient
+        builtin_partials_header_fixed_fill_blur
+        builtin_partials_analytics_seline
+        builtin_partials_analytics_umami
+        builtin_partials_analytics_ga
+        builtin_partials_analytics_fathom
+        builtin_partials_analytics_main
+        builtin_partials_header_components_desktop_menu
+        builtin_partials_header_components_mobile_menu
+        builtin_partials_header_components_translations
+        builtin_partials_header_components_a11y
+        builtin_partials_hugo_embedded_shortcodes_figure_default
+        builtin_partials_impls_hooks_admonition_maps
+        builtin_default_markup_render_link
+        builtin_default_markup_render_image
+        builtin_default_markup_render_codeblock
+        builtin_default_markup_render_blockquote
+        builtin_default_markup_render_heading
+        builtin_partials_opengraph
+        builtin_partials_twitter_cards
+    end
+
+    subgraph builtin_unknown ["Unknown Source"]
+        builtin_comments
+        builtin_extend_head_uncached
+        builtin_extend_article_link
+    end
+
+
+    subgraph Legend
+        Template:::template
+        Partial:::partial
+        block:::block
+        module:::block
+    end
+
+classDef template fill:#00af00,stroke:#01579b,stroke-width:2px
+classDef partial fill:#af0000,stroke:#4a148c,stroke-width:2px
+classDef block fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+classDef module fill:#fff3e0,stroke:#e65100,stroke-width:2px

@@ -21,7 +21,7 @@ class TestCLIHelpers:
         """Test write_output function with file output."""
         # Create temporary files
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".json", delete=False
+            mode="w", suffix=".json", delete=False,
         ) as output_file:
             output_path = Path(output_file.name)
 
@@ -39,7 +39,7 @@ class TestCLIHelpers:
 <html>
 <head><title>Test</title></head>
 <body><h1>Hello World</h1></body>
-</html>"""
+</html>""",
             )
 
             try:
@@ -85,7 +85,7 @@ class TestCLIHelpers:
 <html>
 <head><title>Test</title></head>
 <body><h1>Hello World</h1></body>
-</html>"""
+</html>""",
             )
 
             # Run analysis without output file (should go to stdout)
@@ -126,7 +126,7 @@ class TestCLIHelpers:
 <html>
 <head><title>Test</title></head>
 <body><h1>Hello World</h1></body>
-</html>"""
+</html>""",
             )
 
             # Run analysis in quiet mode
@@ -222,13 +222,13 @@ class TestCLIHelpers:
 <html>
 <head>{{ partial "head.html" . }}</head>
 <body><h1>{{ .Title }}</h1></body>
-</html>"""
+</html>""",
             )
 
             head_partial = partials_dir / "head.html"
             head_partial.write_text(
                 """<title>{{ .Title }}</title>
-<meta charset="utf-8">"""
+<meta charset="utf-8">""",
             )
 
             # Run analysis with Mermaid format
@@ -269,7 +269,7 @@ class TestCLIHelpers:
                 """<title>{{ .Title }}</title>
 {{ template "_internal/opengraph.html" . }}
 {{ template "_internal/twitter_cards.html" . }}
-<meta charset="utf-8">"""
+<meta charset="utf-8">""",
             )
 
             # Create main template
@@ -279,7 +279,7 @@ class TestCLIHelpers:
 <html>
 <head>{{ partial "head.html" . }}</head>
 <body><h1>{{ .Title }}</h1></body>
-</html>"""
+</html>""",
             )
 
             # Run analysis - should detect _internal templates but not fail
@@ -287,7 +287,7 @@ class TestCLIHelpers:
 
             # Use file output to avoid stdout capture complexity
             with tempfile.NamedTemporaryFile(
-                mode="w", suffix=".json", delete=False
+                mode="w", suffix=".json", delete=False,
             ) as output_file:
                 output_path = Path(output_file.name)
 
@@ -344,13 +344,13 @@ class TestCLIHelpers:
 <html>
 <head>{{ partial "head.html" . }}</head>
 <body><h1>{{ .Title }}</h1></body>
-</html>"""
+</html>""",
             )
 
             head_partial = partials_dir / "head.html"
             head_partial.write_text(
                 """<title>{{ .Title }}</title>
-<meta charset="utf-8">"""
+<meta charset="utf-8">""",
             )
 
             # Test the exact scenario: mermaid format, no output file, default settings
@@ -385,7 +385,7 @@ class TestCLIHelpers:
     @patch("sys.stdout", new_callable=StringIO)
     @patch("sys.stderr", new_callable=StringIO)
     def test_status_vs_content_routing(
-        self, mock_stderr: StringIO, mock_stdout: StringIO
+        self, mock_stderr: StringIO, mock_stdout: StringIO,
     ) -> None:
         """Test that status messages go to stderr and content to stdout when no output file."""
         from hugo_template_dependencies.cli import analyze
@@ -400,7 +400,7 @@ class TestCLIHelpers:
             index_template = layouts_dir / "index.html"
             index_template.write_text(
                 """<!DOCTYPE html>
-<html><head><title>Test</title></head><body>Content</body></html>"""
+<html><head><title>Test</title></head><body>Content</body></html>""",
             )
 
             # Run with verbose to ensure status messages are generated

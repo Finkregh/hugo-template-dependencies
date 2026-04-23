@@ -1,0 +1,7 @@
+baseURL = "https://example.com/"
+languageCode = "en-us"
+title = "Nested Partial Chain Test"
+theme = []
+
+[params]
+description = "Testing nested partial dependencies"

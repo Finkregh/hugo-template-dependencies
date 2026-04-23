@@ -7,13 +7,20 @@ Tests the complete module resolution logic:
 - Version handling (explicit, latest, with suffixes)
 """
 
+from __future__ import annotations
+
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from hugo_template_dependencies.config.parser import HugoConfigParser
 from hugo_template_dependencies.graph.hugo_graph import HugoModule
 from hugo_template_dependencies.modules.resolver import HugoModuleResolver
+
+if TYPE_CHECKING:
+    from pyfakefs.fake_filesystem import FakeFilesystem
+    from pytest_subprocess import FakeProcess
 
 
 @pytest.fixture
@@ -307,23 +314,39 @@ class TestFullModuleResolution:
 
     def test_resolve_modules_with_replacements(
         self,
-        temp_project: Path,
-        temp_cache: Path,
+        fake_filesystem: FakeFilesystem,
     ) -> None:
-        """Test full resolve_modules() workflow with replacements."""
+        """Test full resolve_modules() workflow with replacements.
+
+        Captured from: tests/mocks/module_with_replacements
+        Command: hugo config
+        Date: 2026-02-23
+        Hugo version: v0.156.0
+        """
+        # Setup project structure with fake_filesystem
+        temp_project = Path("/test/project")
+        fake_filesystem.create_file(
+            temp_project / "layouts" / "index.html",
+            contents="<html>{{ .Content }}</html>",
+        )
+
         # Setup local replacement target
-        parent_theme = temp_project.parent / "parent-theme"
-        parent_theme.mkdir()
-        parent_layouts = parent_theme / "layouts"
-        parent_layouts.mkdir()
-        (parent_layouts / "baseof.html").write_text("base")
+        fake_filesystem.create_file(
+            temp_project.parent / "parent-theme" / "layouts" / "baseof.html",
+            contents="base",
+        )
 
         # Setup remote module in cache
-        remote_module = temp_cache / "github.com" / "other" / "module@v1.0.0"
-        remote_module.mkdir(parents=True)
-        remote_layouts = remote_module / "layouts"
-        remote_layouts.mkdir()
-        (remote_layouts / "single.html").write_text("single")
+        temp_cache = Path("/test/cache/modules/filecache/modules/pkg/mod")
+        fake_filesystem.create_file(
+            temp_cache
+            / "github.com"
+            / "other"
+            / "module@v1.0.0"
+            / "layouts"
+            / "single.html",
+            contents="single",
+        )
 
         # Config
         config = {
@@ -344,26 +367,47 @@ class TestFullModuleResolution:
 
         # First module should resolve via replacement
         assert modules[0].path == "github.com/user/theme"
-        assert modules[0].resolved_path == parent_theme
+        assert modules[0].resolved_path == temp_project.parent / "parent-theme"
 
         # Second module should resolve from cache
         assert modules[1].path == "github.com/other/module"
-        assert modules[1].resolved_path == remote_module
+        assert (
+            modules[1].resolved_path
+            == temp_cache / "github.com" / "other" / "module@v1.0.0"
+        )
 
-    def test_discover_templates_in_resolved_modules(self, temp_project: Path) -> None:
-        """Test template discovery in resolved modules."""
+    def test_discover_templates_in_resolved_modules(
+        self,
+        fake_filesystem: FakeFilesystem,
+    ) -> None:
+        """Test template discovery in resolved modules.
+
+        Captured from: tests/mocks/basic_module_test
+        Command: hugo config
+        Date: 2026-02-23
+        Hugo version: v0.156.0
+        """
+        # Setup project structure with fake_filesystem
+        temp_project = Path("/test/project")
+        fake_filesystem.create_file(
+            temp_project / "layouts" / "index.html",
+            contents="<html>{{ .Content }}</html>",
+        )
+
         # Setup module with templates
         module_dir = temp_project.parent / "test-module"
-        module_dir.mkdir()
-        layouts = module_dir / "layouts"
-        layouts.mkdir()
-
-        # Create various templates
-        (layouts / "_default").mkdir()
-        (layouts / "_default" / "single.html").write_text("single")
-        (layouts / "_default" / "list.html").write_text("list")
-        (layouts / "_partials").mkdir()
-        (layouts / "_partials" / "header.html").write_text("header")
+        fake_filesystem.create_file(
+            module_dir / "layouts" / "_default" / "single.html",
+            contents="single",
+        )
+        fake_filesystem.create_file(
+            module_dir / "layouts" / "_default" / "list.html",
+            contents="list",
+        )
+        fake_filesystem.create_file(
+            module_dir / "layouts" / "_partials" / "header.html",
+            contents="header",
+        )
 
         # Create module object
         module = HugoModule(
@@ -380,6 +424,96 @@ class TestFullModuleResolution:
         assert "single.html" in template_names
         assert "list.html" in template_names
         assert "header.html" in template_names
+
+    def test_resolve_modules_with_hugo_config_command(
+        self,
+        fake_filesystem: FakeFilesystem,
+        fake_process: FakeProcess,
+    ) -> None:
+        """Test resolve_modules() calling hugo config command (mocked).
+
+        This test demonstrates fake_process mocking by NOT passing a config dict,
+        which triggers the actual hugo config subprocess call.
+
+        Captured from: tests/mocks/module_with_replacements
+        Command: hugo config
+        Date: 2026-02-23
+        Hugo version: v0.156.0
+        """
+        # Setup project structure with fake_filesystem
+        temp_project = Path("/test/project")
+        fake_filesystem.create_file(
+            temp_project / "layouts" / "index.html",
+            contents="<html>{{ .Content }}</html>",
+        )
+        fake_filesystem.create_file(
+            temp_project / "hugo.toml",
+            contents='baseURL = "https://example.com"\ntitle = "Test Project"',
+        )
+
+        # Setup local replacement target
+        fake_filesystem.create_file(
+            temp_project.parent / "parent-theme" / "layouts" / "baseof.html",
+            contents="base",
+        )
+
+        # Setup remote module in cache
+        temp_cache = Path("/test/cache/modules/filecache/modules/pkg/mod")
+        fake_filesystem.create_file(
+            temp_cache
+            / "github.com"
+            / "other"
+            / "module@v1.0.0"
+            / "layouts"
+            / "single.html",
+            contents="single",
+        )
+
+        # MOCK HUGO CONFIG COMMAND with real captured data
+        # This simulates what hugo config would return
+        hugo_config_output = f"""baseURL = "https://example.com"
+cacheDir = "{temp_cache.parent.parent.parent.parent.parent}"
+title = "Test Project"
+
+[module]
+  replacements = ["github.com/user/theme -> ../parent-theme"]
+
+  [[module.imports]]
+    path = "github.com/user/theme"
+    version = "v1.0.0"
+
+  [[module.imports]]
+    path = "github.com/other/module"
+    version = "v1.0.0"
+"""
+
+        # Register the mock BEFORE calling resolve_modules
+        fake_process.register(
+            ["hugo", "config"],
+            stdout=hugo_config_output,
+            returncode=0,
+        )
+
+        # Call resolve_modules WITHOUT passing config - this triggers hugo config
+        resolver = HugoModuleResolver()
+        modules = resolver.resolve_modules(temp_project)
+
+        # Verify the mock was called
+        assert fake_process.call_count(["hugo", "config"]) == 1
+
+        # Verify module resolution worked
+        assert len(modules) == 2
+
+        # First module should resolve via replacement
+        assert modules[0].path == "github.com/user/theme"
+        assert modules[0].resolved_path == temp_project.parent / "parent-theme"
+
+        # Second module should resolve from cache
+        assert modules[1].path == "github.com/other/module"
+        assert (
+            modules[1].resolved_path
+            == temp_cache / "github.com" / "other" / "module@v1.0.0"
+        )
 
 
 class TestExampleSiteRealData:

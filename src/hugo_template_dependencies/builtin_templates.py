@@ -29,6 +29,7 @@ class BuiltinTemplate(NamedTuple):
         category: Template category (partials, shortcodes, etc.)
         description: Brief description of template purpose
         legacy_aliases: List of deprecated names that still work
+
     """
 
     name: str
@@ -319,6 +320,7 @@ def get_builtin_templates(category: str | None = None) -> list[BuiltinTemplate]:
     Example:
         >>> partials = get_builtin_templates("partials")
         >>> all_templates = get_builtin_templates()
+
     """
     if category is None:
         return BUILTIN_TEMPLATES.copy()
@@ -338,6 +340,7 @@ def get_template_by_name(name: str) -> BuiltinTemplate | None:
     Example:
         >>> template = get_template_by_name("disqus.html")
         >>> legacy = get_template_by_name("_internal/disqus.html")  # Same template
+
     """
     # Check by primary name
     for template in BUILTIN_TEMPLATES:
