@@ -247,7 +247,11 @@ class HugoConfigParser:
 
             # Extract module basename from original path
             # e.g., github.com/finkregh/hugo-theme-component-ical -> hugo-theme-component-ical
-            module_basename = module_path_str.split("/")[-1] if "/" in module_path_str else module_path_str
+            module_basename = (
+                module_path_str.split("/")[-1]
+                if "/" in module_path_str
+                else module_path_str
+            )
 
             # Hugo's replacement format: append module basename to replacement path
             # e.g., ../../.. + hugo-theme-component-ical = ../../../hugo-theme-component-ical
@@ -319,7 +323,9 @@ class HugoConfigParser:
                 if replacement_value == module_path_str:
                     # Found reverse match: extract basename from original_path
                     reverse_replacement_basename = (
-                        original_path.split("/")[-1] if "/" in original_path else original_path
+                        original_path.split("/")[-1]
+                        if "/" in original_path
+                        else original_path
                     )
                     logger.debug(
                         "  Found reverse replacement: %s <- %s (basename: %s)",
@@ -491,7 +497,11 @@ class HugoConfigParser:
                 "  Version '%s' looks like a branch name, falling back to cache scan",
                 version,
             )
-            return self._scan_cache_for_module(cache_base, module_path, preferred_version=None)
+            return self._scan_cache_for_module(
+                cache_base,
+                module_path,
+                preferred_version=None,
+            )
 
         logger.debug("  ✗ Not found in any cache format")
         return None

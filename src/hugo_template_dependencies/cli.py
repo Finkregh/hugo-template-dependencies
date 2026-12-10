@@ -212,12 +212,7 @@ def analyze(  # noqa: PLR0912, PLR0915
     # Create status console for proper output routing
     # When using -o flag: status messages to stdout, content to file
     # When not using -o flag: status messages to stderr, content to stdout
-    if output_file:
-        status_console = console  # Use regular console (stdout) when writing content to file
-    else:
-        status_console = Console(
-            file=sys.stderr,
-        )  # Use stderr when content goes to stdout
+    status_console = console if output_file else Console(file=sys.stderr)
 
     # Initialize error handler and progress reporter with status_console
     error_handler = ErrorHandler(console=status_console, verbose=effective_verbose)
@@ -954,7 +949,12 @@ def analyze(  # noqa: PLR0912, PLR0915
     except HugoCommandError as e:
         # Clean error display for Hugo command failures
         status_console.print(f"\n[red]✗ Hugo Configuration Error:[/red] {e.message}")
-        if hasattr(e, "context") and e.context and "stderr" in e.context and e.context["stderr"]:
+        if (
+            hasattr(e, "context")
+            and e.context
+            and "stderr" in e.context
+            and e.context["stderr"]
+        ):
             status_console.print(f"\n[dim]{e.context['stderr'].strip()}[/dim]")
 
         # Show suggestions without stack trace
