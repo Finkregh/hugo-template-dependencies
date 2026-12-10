@@ -449,19 +449,18 @@ class HugoConfigParser:
             logger.debug("  Cache base does not exist: %s", cache_base)
             return None
 
-        # Try exact version match in flat format
-        flat_path = cache_base / f"{module_path}@{version}"
-        if flat_path.exists():
-            logger.debug("  ✓ Found (flat format): %s", flat_path)
-            return flat_path
-
         # Try without version suffix (e.g., v1.0.0+vendor -> v1.0.0)
         base_version = version.split("+", maxsplit=1)[0]
-        if base_version != version:
-            flat_base_path = cache_base / f"{module_path}@{base_version}"
-            if flat_base_path.exists():
-                logger.debug("  ✓ Found (flat format, base version): %s", flat_base_path)
-                return flat_base_path
+        versions_to_try = (
+            [version] if base_version == version else [version, base_version]
+        )
+
+        # Try flat format: cache_base/full/module/path@version
+        for ver in versions_to_try:
+            flat_path = cache_base / f"{module_path}@{ver}"
+            if flat_path.exists():
+                logger.debug("  ✓ Found (flat format): %s", flat_path)
+                return flat_path
 
         # Try hierarchical format (domain/module@version)
         if "/" in module_path:
@@ -470,23 +469,14 @@ class HugoConfigParser:
             module_name = parts[1] if len(parts) > 1 else ""
 
             if module_name:
-                hierarchical_path = cache_base / domain / f"{module_name}@{version}"
-                if hierarchical_path.exists():
-                    logger.debug(
-                        "  ✓ Found (hierarchical format): %s",
-                        hierarchical_path,
-                    )
-                    return hierarchical_path
-
-                # Try base version in hierarchical format
-                if base_version != version:
-                    hierarchical_base = cache_base / domain / f"{module_name}@{base_version}"
-                    if hierarchical_base.exists():
+                for ver in versions_to_try:
+                    hierarchical_path = cache_base / domain / f"{module_name}@{ver}"
+                    if hierarchical_path.exists():
                         logger.debug(
-                            "  ✓ Found (hierarchical, base version): %s",
-                            hierarchical_base,
+                            "  ✓ Found (hierarchical format): %s",
+                            hierarchical_path,
                         )
-                        return hierarchical_base
+                        return hierarchical_path
 
         # Exact version match failed — if the version looks like a branch name
         # (non-semver), Hugo resolves it to a Go pseudo-version in the cache
@@ -678,9 +668,6 @@ class HugoConfigParser:
         try:
             sorted_dirs = sorted(matching_dirs, key=extract_version, reverse=True)
             selected = sorted_dirs[0] if sorted_dirs else None
-            if selected:
-                logger.debug("Selected module directory: %s", selected)
-            return selected
         except (ValueError, AttributeError) as e:
             logger.warning("Error sorting module versions: %s", e)
             # Fallback to first available if sorting fails
@@ -688,6 +675,10 @@ class HugoConfigParser:
             if fallback:
                 logger.debug("Using fallback (first available): %s", fallback)
             return fallback
+        else:
+            if selected:
+                logger.debug("Selected module directory: %s", selected)
+            return selected
 
     def validate_module_imports(self, imports: list[dict[str, Any]]) -> list[str]:
         """Validate module imports and return warnings for issues.

@@ -160,12 +160,12 @@ class HugoTemplateParser:
                 self._extract_control_flow_dependencies(content_no_comments),
             )
 
-            return dependencies
-
         except Exception as e:
             # Fail fast with descriptive error - don't try to patch bad data
             error_msg = f"Failed to extract dependencies from content: {e}"
             raise ValueError(error_msg) from e
+        else:
+            return dependencies
 
     def _remove_comments_enhanced(self, content: str) -> str:
         """Remove Hugo and HTML comments from content with enhanced nested handling.
@@ -544,27 +544,26 @@ class HugoTemplateParser:
         # and determine if position is inside any unmatched opening
 
         all_openings = []
-        all_closings = []
 
         # Find all conditional opening patterns
         for pattern_name in ["if", "range", "with"]:
-            for match in self.patterns[pattern_name].finditer(content):
-                all_openings.append(match.start())
+            all_openings.extend(
+                match.start() for match in self.patterns[pattern_name].finditer(content)
+            )
 
         # Find block definition openings (these are more complex patterns)
         # Look for {{ define "name" }} patterns
         define_pattern = re.compile(r'{{\s*-?\s*define\s+"[^"]+"\s*-?\s*}}')
-        for match in define_pattern.finditer(content):
-            all_openings.append(match.start())
+        all_openings.extend(match.start() for match in define_pattern.finditer(content))
 
         # Find block usage openings ({{ block "name" }})
         block_pattern = re.compile(r'{{\s*-?\s*block\s+"[^"]+"\s*[^}]*?\s*-?\s*}}')
-        for match in block_pattern.finditer(content):
-            all_openings.append(match.start())
+        all_openings.extend(match.start() for match in block_pattern.finditer(content))
 
         # Find all {{ end }} statements
-        for match in self.patterns["end"].finditer(content):
-            all_closings.append(match.start())
+        all_closings = [
+            match.start() for match in self.patterns["end"].finditer(content)
+        ]
 
         # Count openings and closings before this position
         openings_before = sum(1 for pos in all_openings if pos < position)

@@ -37,12 +37,11 @@ app = typer.Typer(
 console = Console()
 
 
-def _build_partial_lookup(parsed_templates: dict, project_path: Path) -> dict:
+def _build_partial_lookup(parsed_templates: dict) -> dict:
     """Build a lookup table mapping partial reference names to template objects.
 
     Args:
         parsed_templates: Dictionary of template path -> HugoTemplate
-        project_path: Path to the Hugo project root
 
     Returns:
         Dictionary mapping partial reference names to HugoTemplate objects
@@ -138,7 +137,7 @@ def analyze(  # noqa: PLR0912, PLR0915
         dir_okay=True,
         resolve_path=True,
     ),
-    format: str = typer.Option(
+    output_format: str = typer.Option(
         "tree",
         "--format",
         "-f",
@@ -157,12 +156,6 @@ def analyze(  # noqa: PLR0912, PLR0915
         help="Include dependencies from Hugo modules",
         show_default=True,
     ),
-    # not implemented yet
-    # ignore_patterns: list[str] = typer.Option(
-    #     [],
-    #     "--ignore",
-    #     help="Patterns to ignore (can be used multiple times)",
-    # ),
     show_progress: bool = typer.Option(
         True,
         "--progress/--no-progress",
@@ -209,7 +202,6 @@ def analyze(  # noqa: PLR0912, PLR0915
     effective_verbose = verbose and not quiet
     effective_debug = debug and not quiet
 
-    # Create status console for proper output routing
     # When using -o flag: status messages to stdout, content to file
     # When not using -o flag: status messages to stderr, content to stdout
     status_console = console if output_file else Console(file=sys.stderr)
@@ -225,7 +217,7 @@ def analyze(  # noqa: PLR0912, PLR0915
         status_console.print(
             f"[blue]🔍 Analyzing Hugo project at:[/blue] {project_path}",
         )
-        status_console.print(f"[blue]📊 Output format:[/blue] {format}")
+        status_console.print(f"[blue]📊 Output format:[/blue] {output_format}")
         status_console.print(f"[blue]📦 Include modules:[/blue] {include_modules}")
         status_console.print(
             f"[blue]⚙️  Progress bars:[/blue] {'enabled' if effective_show_progress else 'disabled'}",
@@ -370,7 +362,7 @@ def analyze(  # noqa: PLR0912, PLR0915
                 "\n[bold cyan]🔍 Building partial lookup table...[/bold cyan]",
             )
 
-        partial_lookup = _build_partial_lookup(parsed_templates, project_path)
+        partial_lookup = _build_partial_lookup(parsed_templates)
 
         if effective_debug:
             status_console.print(
@@ -466,10 +458,11 @@ def analyze(  # noqa: PLR0912, PLR0915
                                             f"[dim](resolved as block definition)[/dim]",
                                         )
                                 else:
-                                    # Generic block resolution: try to find any {{ define }} block that matches the partial call
-                                    # This handles patterns like:
-                                    # - partial "_inline/qr" → {{ define "_partials/_inline/qr" }}
-                                    # - partial "custom/block" → {{ define "custom/block" }} or {{ define "_partials/custom/block" }}
+                                    # Generic block resolution: try to find any
+                                    # {{ define }} block matching the partial call.
+                                    # Handles patterns like:
+                                    # - partial "_inline/qr" → define "_partials/_inline/qr"
+                                    # - partial "custom/block" → define "custom/block"
                                     block_resolved = False
                                     for (
                                         block_name,
@@ -499,30 +492,34 @@ def analyze(  # noqa: PLR0912, PLR0915
                                                 )
                                             break
 
-                                        # Check for partial path matches (e.g., "qr" matches "something/qr" or "_partials/_inline/qr")
+                                        # Check for partial path matches
+                                        # (e.g., "qr" → "_partials/_inline/qr")
                                         if "/" in target_name:
                                             # For paths like "_inline/qr", check if block ends with the same path
                                             target_parts = target_name.split("/")
                                             block_parts = block_name.split("/")
-                                            if len(target_parts) <= len(block_parts):
-                                                if target_parts == block_parts[-len(target_parts) :]:
-                                                    graph.add_include_dependency(
-                                                        source=parsed,
-                                                        target=block_template,
-                                                        include_type=dep["type"],
-                                                        line_number=dep["line_number"],
-                                                        context=dep["context"],
-                                                    )
-                                                    resolved_count += 1
-                                                    block_resolved = True
+                                            if (
+                                                len(target_parts) <= len(block_parts)
+                                                and target_parts
+                                                == block_parts[-len(target_parts) :]
+                                            ):
+                                                graph.add_include_dependency(
+                                                    source=parsed,
+                                                    target=block_template,
+                                                    include_type=dep["type"],
+                                                    line_number=dep["line_number"],
+                                                    context=dep["context"],
+                                                )
+                                                resolved_count += 1
+                                                block_resolved = True
 
-                                                    if effective_debug:
-                                                        status_console.print(
-                                                            f"[dim]  ✓ {parsed.file_path.name}[/dim] "
-                                                            f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
-                                                            f"[dim](resolved as block: {block_name})[/dim]",
-                                                        )
-                                                    break
+                                                if effective_debug:
+                                                    status_console.print(
+                                                        f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                        f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                        f"[dim](resolved as block: {block_name})[/dim]",
+                                                    )
+                                                break
 
                                     if block_resolved:
                                         continue
@@ -642,7 +639,7 @@ def analyze(  # noqa: PLR0912, PLR0915
 
         # Create a lookup table for resolving partial names to actual templates
         # This maps partial reference names (e.g., "recurrence/debug_output.html") to template node IDs
-        partial_lookup = _build_partial_lookup(parsed_templates, project_path)
+        partial_lookup = _build_partial_lookup(parsed_templates)
 
         # Create a lookup table for resolving block definitions to template objects
         # This maps block definition names (e.g., "RenderImageSimple") to template objects
@@ -681,10 +678,11 @@ def analyze(  # noqa: PLR0912, PLR0915
                                         context=dep["context"],
                                     )
                                 else:
-                                    # Generic block resolution: try to find any {{ define }} block that matches the partial call
-                                    # This handles patterns like:
-                                    # - partial "_inline/qr" → {{ define "_partials/_inline/qr" }}
-                                    # - partial "custom/block" → {{ define "custom/block" }} or {{ define "_partials/custom/block" }}
+                                    # Generic block resolution: try to find any
+                                    # {{ define }} block matching the partial call.
+                                    # Handles patterns like:
+                                    # - partial "_inline/qr" → define "_partials/_inline/qr"
+                                    # - partial "custom/block" → define "custom/block"
                                     block_resolved = False
                                     for (
                                         block_name,
@@ -706,22 +704,26 @@ def analyze(  # noqa: PLR0912, PLR0915
                                             block_resolved = True
                                             break
 
-                                        # Check for partial path matches (e.g., "qr" matches "something/qr" or "_partials/_inline/qr")
+                                        # Check for partial path matches
+                                        # (e.g., "qr" → "_partials/_inline/qr")
                                         if "/" in target_name:
                                             # For paths like "_inline/qr", check if block ends with the same path
                                             target_parts = target_name.split("/")
                                             block_parts = block_name.split("/")
-                                            if len(target_parts) <= len(block_parts):
-                                                if target_parts == block_parts[-len(target_parts) :]:
-                                                    graph.add_include_dependency(
-                                                        source=parsed,
-                                                        target=block_template,
-                                                        include_type=dep["type"],
-                                                        line_number=dep["line_number"],
-                                                        context=dep["context"],
-                                                    )
-                                                    block_resolved = True
-                                                    break
+                                            if (
+                                                len(target_parts) <= len(block_parts)
+                                                and target_parts
+                                                == block_parts[-len(target_parts) :]
+                                            ):
+                                                graph.add_include_dependency(
+                                                    source=parsed,
+                                                    target=block_template,
+                                                    include_type=dep["type"],
+                                                    line_number=dep["line_number"],
+                                                    context=dep["context"],
+                                                )
+                                                block_resolved = True
+                                                break
 
                                     if block_resolved:
                                         continue
@@ -852,7 +854,7 @@ def analyze(  # noqa: PLR0912, PLR0915
                 # Use typer.echo() instead of sys.stdout.write() for proper test capture
                 typer.echo(content, nl=False)
 
-        if format == "tree":
+        if output_format == "tree":
             tree = Tree(f"📁 Hugo Project: {project_path.name}")
 
             # Add templates by type
@@ -872,12 +874,9 @@ def analyze(  # noqa: PLR0912, PLR0915
 
             # For tree output, we need to capture the rich tree output
             if output_file:
-                file_console = FileConsole(
-                    file=open(output_file, "w", encoding="utf-8"),
-                    width=80,
-                )
-                file_console.print(tree)
-                file_console.file.close()
+                with open(output_file, "w", encoding="utf-8") as f:
+                    file_console = FileConsole(file=f, width=80)
+                    file_console.print(tree)
                 if not quiet:
                     status_console.print(
                         f"[green]Tree output saved to:[/green] {output_file}",
@@ -886,12 +885,12 @@ def analyze(  # noqa: PLR0912, PLR0915
                 # Tree output goes to stdout (via regular console)
                 console.print(tree)
 
-        elif format == "mermaid":
+        elif output_format == "mermaid":
             mermaid_formatter = MermaidFormatter(graph)
             mermaid_output = mermaid_formatter.format_with_styles()
             write_output(mermaid_output, "Mermaid Graph")
 
-        elif format == "json":
+        elif output_format == "json":
             json_formatter = JSONFormatter(graph)
             if output_file:
                 json_formatter.save_to_file(
@@ -907,7 +906,7 @@ def analyze(  # noqa: PLR0912, PLR0915
                 json_output = json_formatter.format_detailed()
                 write_output(json_output, "JSON Output")
 
-        elif format == "dot":
+        elif output_format == "dot":
             dot_formatter = DOTFormatter(graph)
             if output_file:
                 dot_formatter.save_to_file(str(output_file), format_type="clustered")
@@ -921,7 +920,7 @@ def analyze(  # noqa: PLR0912, PLR0915
 
         else:
             error_handler.handle_configuration_error(
-                f"Output format '{format}' is not supported",
+                f"Output format '{output_format}' is not supported",
                 config_file=None,
             )
 
@@ -963,7 +962,7 @@ def analyze(  # noqa: PLR0912, PLR0915
             for suggestion in e.suggestions:
                 status_console.print(f"  • {suggestion}")
 
-        raise typer.Exit(1)
+        raise typer.Exit(1) from e
     except Exception as e:
         error_handler.handle_configuration_error(
             f"Analysis failed: {e}",

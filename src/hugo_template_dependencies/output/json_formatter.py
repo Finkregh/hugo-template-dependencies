@@ -8,7 +8,7 @@ Follows JSON Graph Format standard with nodes/edges structure.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -132,7 +132,7 @@ class JSONFormatter:
         """
         graph_data: dict[str, Any] = {
             "schema_version": schema_version,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "graph_type": "hugo_template_dependencies",
         }
 
@@ -282,7 +282,7 @@ class JSONFormatter:
             "generator": "hugo-deps",
             "totalNodes": self.graph.get_node_count(),
             "totalEdges": self.graph.get_edge_count(),
-            "analysis_date": datetime.now(timezone.utc).isoformat(),
+            "analysis_date": datetime.now(UTC).isoformat(),
         }
 
         # Add any additional metadata from the graph

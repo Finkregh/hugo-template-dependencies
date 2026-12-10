@@ -634,8 +634,9 @@ class ErrorHandler:
         # Add suggestions if available
         if error.suggestions:
             message_lines.append("\n💡 Suggestions:")
-            for suggestion in error.suggestions:
-                message_lines.append(f"  • {suggestion}")
+            message_lines.extend(
+                f"  • {suggestion}" for suggestion in error.suggestions
+            )
 
         full_message = "\n".join(message_lines)
 
@@ -731,11 +732,11 @@ class ErrorHandler:
 
         return True  # Continue processing other files
 
-    def _recover_from_configuration_error(self, error: ConfigurationError) -> bool:
+    def _recover_from_configuration_error(self, _error: ConfigurationError) -> bool:
         """Attempt recovery from configuration error.
 
         Args:
-            error: Configuration error
+            _error: Configuration error (unused, recovery is generic)
 
         Returns:
             True if recovery was successful
