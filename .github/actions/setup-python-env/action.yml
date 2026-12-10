@@ -9,7 +9,7 @@ inputs:
   uv-version:
     description: "uv version to use"
     required: true
-    default: "0.9.21"
+    default: "0.13.10"
 
 runs:
   using: "composite"
@@ -26,5 +26,12 @@ runs:
         cache-suffix: ${{ matrix.python-version }}
 
     - name: Install Python dependencies
+      # UV_PYTHON wins over the repo's .python-version, so the interpreter
+      # requested by the caller is also used for uv's isolated build env.
+      # Without it, uv resolves .python-version (currently 3.15) with its own
+      # managed pythons - an old uv picks an alpha build (3.15.0a3) there,
+      # which lacks builtins.sentinel and breaks packaging>=26.4.
       run: uv sync --frozen
       shell: bash
+      env:
+        UV_PYTHON: ${{ inputs.python-version }}
