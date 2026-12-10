@@ -10,6 +10,11 @@ on:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    env:
+      # Must match the python-version used by the setup action below. It wins
+      # over .python-version so that every uv call in this job (including uv's
+      # isolated build environments) uses this interpreter.
+      UV_PYTHON: "3.12"
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -27,6 +32,9 @@ jobs:
 
   tests-and-type-check:
     runs-on: ubuntu-latest
+    env:
+      # See the note in the quality job: keep in sync with the matrix value.
+      UV_PYTHON: ${{ matrix.python-version }}
     strategy:
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
@@ -59,6 +67,8 @@ jobs:
 
   check-docs:
     runs-on: ubuntu-latest
+    env:
+      UV_PYTHON: "3.12"
     steps:
       - name: Check out
         uses: actions/checkout@v7
