@@ -14,6 +14,9 @@ from hugo_template_dependencies.graph.hugo_graph import HugoTemplate
 if TYPE_CHECKING:
     from collections.abc import Generator
 
+    from pyfakefs.fake_filesystem import FakeFilesystem
+    from pytest_subprocess.fake_process import FakeProcess
+
 
 @pytest.fixture
 def temp_hugo_project() -> Generator[Path, None, None]:
@@ -542,3 +545,412 @@ class TestTemplateDiscovery:
         assert ".js" in extensions
         assert ".mjs" in extensions
         assert ".cjs" in extensions
+
+
+class TestThemeDiscovery:
+    """Test cases for theme-based template discovery with Hugo command mocking.
+
+    These tests use fake_process to mock Hugo config commands and fake_filesystem
+    to create test project structures. All Hugo output is captured from real
+    Hugo commands and documented in tests/mocks/captured_data/phase2/.
+    """
+
+    def test_discover_templates_single_theme(
+        self,
+        fake_filesystem: FakeFilesystem,
+        fake_process: FakeProcess,
+    ) -> None:
+        """Test template discovery with single theme configuration.
+
+        Captured from: tests/mocks/single_theme_test/
+        Command: hugo config
+        Date: 2026-02-24
+        Hugo version: v0.156.0+extended
+
+        Args:
+            fake_filesystem: Fake filesystem fixture
+            fake_process: Fake process fixture for mocking subprocess calls
+
+        """
+        # Set up project structure with fake filesystem
+        project_path = Path("/test/hugo-project")
+
+        # Create theme templates
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "my-theme"
+            / "layouts"
+            / "_default"
+            / "baseof.html",
+            contents='<!DOCTYPE html><html><body>{{ block "main" . }}{{ end }}</body></html>',
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "my-theme"
+            / "layouts"
+            / "_partials"
+            / "header.html",
+            contents="<header>{{ .Site.Title }}</header>",
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "my-theme"
+            / "layouts"
+            / "_partials"
+            / "footer.html",
+            contents="<footer>&copy; {{ now.Year }}</footer>",
+        )
+
+        # Create project layouts directory (empty for this test)
+        fake_filesystem.create_dir(project_path / "layouts")
+
+        # MOCK HUGO CONFIG COMMAND with real captured data
+        # Simplified from full captured output - key fields for theme discovery
+        hugo_config_output = """baseURL = 'https://example.com'
+languageCode = 'en-us'
+theme = ['my-theme']
+themesDir = 'themes'
+title = 'Single Theme Test'
+
+[module]
+  [[module.imports]]
+    path = 'my-theme'
+"""
+
+        # Register the mock BEFORE calling discover_templates
+        fake_process.register(
+            ["hugo", "config"],
+            stdout=hugo_config_output,
+            returncode=0,
+        )
+
+        # Discover templates
+        discovery = TemplateDiscovery()
+        templates = discovery.discover_templates(project_path)
+
+        # Verify mock was called
+        assert fake_process.call_count(["hugo", "config"]) == 1
+
+        # Verify theme templates were discovered
+        assert len(templates) == 3
+        assert all(isinstance(t, HugoTemplate) for t in templates)
+
+        # Check that theme templates are included
+        template_names = [t.file_path.name for t in templates]
+        assert "baseof.html" in template_names
+        assert "header.html" in template_names
+        assert "footer.html" in template_names
+
+        # Verify templates are from theme directory
+        theme_templates = [t for t in templates if "my-theme" in str(t.file_path)]
+        assert len(theme_templates) == 3
+
+    def test_discover_templates_multiple_themes(
+        self,
+        fake_filesystem: FakeFilesystem,
+        fake_process: FakeProcess,
+    ) -> None:
+        """Test template discovery with multiple themes (theme cascade).
+
+        Captured from: tests/mocks/multiple_themes_test/
+        Command: hugo config
+        Date: 2026-02-24
+        Hugo version: v0.156.0+extended
+
+        Tests Hugo's theme cascade where templates from the first theme
+        override templates from subsequent themes.
+
+        Args:
+            fake_filesystem: Fake filesystem fixture
+            fake_process: Fake process fixture for mocking subprocess calls
+
+        """
+        # Set up project structure with fake filesystem
+        project_path = Path("/test/hugo-project")
+
+        # Create base theme templates
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "base-theme"
+            / "layouts"
+            / "_default"
+            / "baseof.html",
+            contents="<!DOCTYPE html><html><body>Base Theme</body></html>",
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "base-theme"
+            / "layouts"
+            / "_partials"
+            / "base-header.html",
+            contents="<header>Base Header</header>",
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "base-theme"
+            / "layouts"
+            / "_partials"
+            / "base-footer.html",
+            contents="<footer>Base Footer</footer>",
+        )
+
+        # Create override theme templates
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "override-theme"
+            / "layouts"
+            / "_default"
+            / "single.html",
+            contents='{{ define "main" }}<article>Override Theme</article>{{ end }}',
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "override-theme"
+            / "layouts"
+            / "_partials"
+            / "override-content.html",
+            contents="<div>Override Content</div>",
+        )
+
+        # Create project layouts directory (empty for this test)
+        fake_filesystem.create_dir(project_path / "layouts")
+
+        # MOCK HUGO CONFIG COMMAND with real captured data
+        # Simplified from full captured output - key fields for theme discovery
+        hugo_config_output = """baseURL = 'https://example.com'
+languageCode = 'en-us'
+theme = ['override-theme', 'base-theme']
+themesDir = 'themes'
+title = 'Multiple Themes Test'
+
+[module]
+  [[module.imports]]
+    path = 'override-theme'
+
+  [[module.imports]]
+    path = 'base-theme'
+"""
+
+        # Register the mock BEFORE calling discover_templates
+        fake_process.register(
+            ["hugo", "config"],
+            stdout=hugo_config_output,
+            returncode=0,
+        )
+
+        # Discover templates
+        discovery = TemplateDiscovery()
+        templates = discovery.discover_templates(project_path)
+
+        # Verify mock was called
+        assert fake_process.call_count(["hugo", "config"]) == 1
+
+        # Verify templates from both themes were discovered
+        assert len(templates) == 5
+        assert all(isinstance(t, HugoTemplate) for t in templates)
+
+        # Check templates from override theme (first in cascade)
+        override_templates = [
+            t for t in templates if "override-theme" in str(t.file_path)
+        ]
+        assert len(override_templates) == 2
+
+        # Check templates from base theme (second in cascade)
+        base_templates = [t for t in templates if "base-theme" in str(t.file_path)]
+        assert len(base_templates) == 3
+
+    def test_discover_templates_custom_themes_dir(
+        self,
+        fake_filesystem: FakeFilesystem,
+        fake_process: FakeProcess,
+    ) -> None:
+        """Test template discovery with custom themesDir configuration.
+
+        Captured from: tests/mocks/custom_themes_dir/
+        Command: hugo config
+        Date: 2026-02-24
+        Hugo version: v0.156.0+extended
+
+        Tests Hugo's ability to use a custom directory for themes instead
+        of the default 'themes' directory.
+
+        Args:
+            fake_filesystem: Fake filesystem fixture
+            fake_process: Fake process fixture for mocking subprocess calls
+
+        """
+        # Set up project structure with fake filesystem
+        project_path = Path("/test/hugo-project")
+
+        # Create theme in custom directory
+        fake_filesystem.create_file(
+            project_path
+            / "custom-themes"
+            / "custom-theme"
+            / "layouts"
+            / "_default"
+            / "baseof.html",
+            contents="<!DOCTYPE html><html><body>Custom Location</body></html>",
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "custom-themes"
+            / "custom-theme"
+            / "layouts"
+            / "_partials"
+            / "custom-header.html",
+            contents="<header>Custom Theme Header</header>",
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "custom-themes"
+            / "custom-theme"
+            / "layouts"
+            / "_default"
+            / "single.html",
+            contents='{{ define "main" }}<main>{{ .Content }}</main>{{ end }}',
+        )
+
+        # Create project layouts directory (empty for this test)
+        fake_filesystem.create_dir(project_path / "layouts")
+
+        # MOCK HUGO CONFIG COMMAND with real captured data
+        # Simplified from full captured output - key fields for theme discovery
+        hugo_config_output = """baseURL = 'https://example.com'
+languageCode = 'en-us'
+theme = ['custom-theme']
+themesDir = 'custom-themes'
+title = 'Custom ThemesDir Test'
+
+[module]
+  [[module.imports]]
+    path = 'custom-theme'
+"""
+
+        # Register the mock BEFORE calling discover_templates
+        fake_process.register(
+            ["hugo", "config"],
+            stdout=hugo_config_output,
+            returncode=0,
+        )
+
+        # Discover templates
+        discovery = TemplateDiscovery()
+        templates = discovery.discover_templates(project_path)
+
+        # Verify mock was called
+        assert fake_process.call_count(["hugo", "config"]) == 1
+
+        # Verify theme templates were discovered from custom directory
+        assert len(templates) == 3
+        assert all(isinstance(t, HugoTemplate) for t in templates)
+
+        # Check that templates are from custom-themes directory
+        custom_theme_templates = [
+            t for t in templates if "custom-themes" in str(t.file_path)
+        ]
+        assert len(custom_theme_templates) == 3
+
+        # Verify specific template files
+        template_names = [t.file_path.name for t in templates]
+        assert "baseof.html" in template_names
+        assert "custom-header.html" in template_names
+        assert "single.html" in template_names
+
+    def test_discover_templates_theme_with_project_override(
+        self,
+        fake_filesystem: FakeFilesystem,
+        fake_process: FakeProcess,
+    ) -> None:
+        """Test that project templates override theme templates.
+
+        Uses single theme captured data but adds project-level templates
+        to verify Hugo's template resolution priority.
+
+        Args:
+            fake_filesystem: Fake filesystem fixture
+            fake_process: Fake process fixture for mocking subprocess calls
+
+        """
+        # Set up project structure with fake filesystem
+        project_path = Path("/test/hugo-project")
+
+        # Create theme templates
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "my-theme"
+            / "layouts"
+            / "_default"
+            / "baseof.html",
+            contents="<!DOCTYPE html><html><body>Theme Base</body></html>",
+        )
+        fake_filesystem.create_file(
+            project_path
+            / "themes"
+            / "my-theme"
+            / "layouts"
+            / "_partials"
+            / "header.html",
+            contents="<header>Theme Header</header>",
+        )
+
+        # Create project templates (should be discovered first)
+        fake_filesystem.create_file(
+            project_path / "layouts" / "_default" / "single.html",
+            contents='{{ define "main" }}<article>Project Single</article>{{ end }}',
+        )
+        fake_filesystem.create_file(
+            project_path / "layouts" / "_partials" / "footer.html",
+            contents="<footer>Project Footer</footer>",
+        )
+
+        # MOCK HUGO CONFIG COMMAND with real captured data
+        # Simplified from full captured output - key fields for theme discovery
+        hugo_config_output = """baseURL = 'https://example.com'
+languageCode = 'en-us'
+theme = ['my-theme']
+themesDir = 'themes'
+title = 'Single Theme Test'
+
+[module]
+  [[module.imports]]
+    path = 'my-theme'
+"""
+
+        # Register the mock BEFORE calling discover_templates
+        fake_process.register(
+            ["hugo", "config"],
+            stdout=hugo_config_output,
+            returncode=0,
+        )
+
+        # Discover templates
+        discovery = TemplateDiscovery()
+        templates = discovery.discover_templates(project_path)
+
+        # Verify mock was called
+        assert fake_process.call_count(["hugo", "config"]) == 1
+
+        # Verify both project and theme templates were discovered
+        assert len(templates) == 4
+
+        # Project templates should come first (higher priority)
+        project_templates = [t for t in templates if "themes" not in str(t.file_path)]
+        assert len(project_templates) == 2
+
+        # Theme templates should come after
+        theme_templates = [t for t in templates if "my-theme" in str(t.file_path)]
+        assert len(theme_templates) == 2
+
+        # Verify project templates appear before theme templates in list
+        first_two = templates[:2]
+        assert all("themes" not in str(t.file_path) for t in first_two)

@@ -147,10 +147,10 @@ class MermaidFormatter:
                     source_display = self.graph.get_display_name_for_source(source)
                 else:
                     raise TypeError  # Use fallback
-            except (AttributeError, ImportError):
+            except AttributeError, ImportError:
                 # Fallback for graphs without replacement support
-                if source == "local":
-                    source_display = "Local Templates"
+                if source == "builtin":
+                    source_display = "Builtin Templates"
                 elif source == "unknown":
                     source_display = "Unknown Source"
                 else:
@@ -164,13 +164,13 @@ class MermaidFormatter:
                     if display_name.startswith("Module: "):
                         module_name = display_name[8:]  # Remove "Module: " prefix
                         subgraph_id = self._sanitize_id(module_name, None)
-                    elif display_name == "Local Templates":
-                        subgraph_id = "local_templates"
+                    elif display_name == "Builtin Templates":
+                        subgraph_id = "builtin_templates"
                     else:
                         subgraph_id = self._sanitize_id(source, None)
                 else:
                     subgraph_id = self._sanitize_id(f"source_{source}", None)
-            except (AttributeError, ImportError):
+            except AttributeError, ImportError:
                 subgraph_id = self._sanitize_id(f"source_{source}", None)
             subgraphs.append(f'    subgraph {subgraph_id} ["{source_display}"]')
 
@@ -263,11 +263,11 @@ class MermaidFormatter:
         """Sanitize node ID for Mermaid compatibility.
 
         Creates meaningful IDs by extracting relative path context with source prefixes:
-        - For local templates: "local_" prefix (e.g., "local_baseof")
+        - For builtin templates: "builtin_" prefix (e.g., "builtin_baseof")
         - For module templates: module name prefix (e.g., "hugo_theme_dev_baseof")
 
         Examples:
-            "/path/to/layouts/meetings/single.html" → "local_meetings_single" (if local)
+            "/path/to/layouts/meetings/single.html" → "builtin_meetings_single" (if builtin)
             "/module/layouts/_partials/header.html" → "theme_partials_header" (if module)
 
         Args:
@@ -297,11 +297,11 @@ class MermaidFormatter:
             return f"blk_{sanitized}"
 
         # Extract source information
-        source_prefix = "local"
+        source_prefix = "builtin"
         if node_data:
-            source = node_data.get("source", "local")
-            if source == "local":
-                source_prefix = "local"
+            source = node_data.get("source", "builtin")
+            if source == "builtin":
+                source_prefix = "builtin"
             else:
                 # Try to use graph's method to get proper display name, handling replacements
                 # Check if this is a HugoDependencyGraph with the method we need
@@ -345,7 +345,7 @@ class MermaidFormatter:
             else:
                 meaningful_path = path_obj.name
 
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             meaningful_path = node_id
 
         # Ensure we have a meaningful path

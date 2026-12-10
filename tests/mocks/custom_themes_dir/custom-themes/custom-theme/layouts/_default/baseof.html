@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ .Title }} - Custom Location</title>
+</head>
+<body>
+    {{ partial "custom-header.html" . }}
+    {{ block "main" . }}{{ end }}
+</body>
+</html>

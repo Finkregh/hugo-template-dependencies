@@ -222,7 +222,7 @@ class DOTFormatter:
 
         """
         subgraphs = []
-        node_groups = {}
+        node_groups: dict[str, dict[str, Any]] = {}
 
         # Group nodes by directory and type
         for node_id, data in self.graph.graph.nodes(data=True):
@@ -314,16 +314,16 @@ class DOTFormatter:
         # Create base label
         label_parts = [display_name]
 
-        # Add source information (unless it's local)
-        if source not in {"local", "unknown"}:
+        # Add source information (unless it's builtin)
+        if source not in {"builtin", "unknown"}:
             # For module paths, show just the module name
             if "/" in source:
                 module_name = source.split("/")[-1]  # e.g., hugo-theme-dev
                 label_parts.append(f"(from: {module_name})")
             else:
                 label_parts.append(f"(from: {source})")
-        elif source == "local":
-            label_parts.append("(local)")
+        elif source == "builtin":
+            label_parts.append("(builtin)")
 
         # Add file path if different from display name
         file_path = data.get("file_path")
@@ -581,7 +581,7 @@ class DOTFormatter:
         """Sanitize node ID for DOT compatibility.
 
         Creates meaningful IDs by extracting relative path context with source prefixes:
-        - For local templates: "local_" prefix (e.g., "local_baseof")
+        - For builtin templates: "builtin_" prefix (e.g., "builtin_baseof")
         - For module templates: module name prefix (e.g., "hugo_theme_dev_baseof")
 
         Args:
@@ -610,11 +610,11 @@ class DOTFormatter:
             return f"blk_{sanitized}"
 
         # Extract source information
-        source_prefix = "local"
+        source_prefix = "builtin"
         if node_data:
-            source = node_data.get("source", "local")
-            if source == "local":
-                source_prefix = "local"
+            source = node_data.get("source", "builtin")
+            if source == "builtin":
+                source_prefix = "builtin"
             else:
                 # Try to use graph's method to get proper display name, handling replacements
                 # Check if this is a HugoDependencyGraph with the method we need
@@ -626,7 +626,7 @@ class DOTFormatter:
                             module_name = display_name[8:]  # Remove "Module: " prefix
                         else:
                             module_name = source
-                    except (AttributeError, KeyError, TypeError):
+                    except AttributeError, KeyError, TypeError:
                         # Fallback if method fails or returns unexpected type
                         module_name = source
                 # Fallback: extract from source path
@@ -661,7 +661,7 @@ class DOTFormatter:
             else:
                 meaningful_path = path_obj.name
 
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             meaningful_path = node_id
 
         # Ensure we have a meaningful path

@@ -1,0 +1,2 @@
+Phase 2 captures completed on Tue Feb 24 09:39:55 CET 2026
+Hugo version: hugo v0.156.0+extended+withdeploy darwin/arm64 BuildDate=2026-02-18T16:39:55Z VendorInfo=Homebrew

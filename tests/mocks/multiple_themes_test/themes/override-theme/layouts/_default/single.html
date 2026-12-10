@@ -1,0 +1,7 @@
+{{ define "main" }}
+<article>
+    <h1>{{ .Title }} - Override Theme</h1>
+    {{ partial "override-content.html" . }}
+    {{ .Content }}
+</article>
+{{ end }}

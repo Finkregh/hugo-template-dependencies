@@ -6,13 +6,18 @@ in a project directory and organize them by type.
 
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 from hugo_template_dependencies.analyzer.template_parser import HugoTemplateParser
+from hugo_template_dependencies.config.parser import HugoConfigParser
+from hugo_template_dependencies.error_handling import HugoCommandError
 from hugo_template_dependencies.graph.hugo_graph import HugoTemplate
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 class TemplateDiscovery:
@@ -37,22 +42,112 @@ class TemplateDiscovery:
             ".mjs",
             ".cjs",
         }
+        self.config_parser = HugoConfigParser()
 
-    def discover_templates(self, project_path: Path) -> list[HugoTemplate]:
+    def discover_templates(
+        self,
+        project_path: Path,
+        *,
+        include_themes: bool = True,
+    ) -> list[HugoTemplate]:
         """Discover all template files in a Hugo project.
+
+        Args:
+            project_path: Path to Hugo project directory
+            include_themes: Whether to include theme templates (default: True)
+
+        Returns:
+            List of HugoTemplate objects in resolution priority order:
+            1. Project templates (project_path/layouts/)
+            2. Theme templates (themes_dir/theme1/layouts/, themes_dir/theme2/layouts/...)
+
+        """
+        templates: list[HugoTemplate] = []
+
+        # Discover project templates (highest priority)
+        project_templates = self._discover_from_layouts_dir(project_path / "layouts")
+        templates.extend(project_templates)
+        logger.debug("Found %s project templates", len(project_templates))
+
+        # Discover theme templates if enabled
+        if include_themes:
+            theme_templates = self._discover_theme_templates(project_path)
+            templates.extend(theme_templates)
+            logger.debug("Found %s theme templates", len(theme_templates))
+
+        logger.debug("Total templates discovered: %s", len(templates))
+        return templates
+
+    def _discover_theme_templates(self, project_path: Path) -> list[HugoTemplate]:
+        """Discover templates from theme directories.
+
+        Uses hugo config to determine active themes and themes directory.
+        Falls back to auto-detection if hugo config fails.
 
         Args:
             project_path: Path to Hugo project directory
 
         Returns:
+            List of HugoTemplate objects from themes in priority order
+
+        """
+        theme_templates: list[HugoTemplate] = []
+
+        try:
+            # Get theme configuration via hugo config
+            config = self.config_parser.parse_hugo_config(project_path)
+            themes = self.config_parser.extract_themes(config)
+            themes_dir = self.config_parser.get_themes_dir(config)
+
+            logger.debug("Hugo config themes: %s, themes_dir: %s", themes, themes_dir)
+
+        except HugoCommandError:
+            # Re-raise HugoCommandError to halt execution
+            raise
+        except ValueError as e:
+            logger.warning("Failed to get theme config via hugo command: %s", e)
+            # Fallback to auto-detection
+            themes = self._auto_detect_themes(project_path)
+            themes_dir = "themes"
+            logger.debug("Auto-detected themes: %s, themes_dir: %s", themes, themes_dir)
+
+        # Discover templates from each theme in priority order
+        themes_path = project_path / themes_dir
+        if not themes_path.exists():
+            logger.debug("Themes directory does not exist: %s", themes_path)
+            return theme_templates
+
+        for theme_name in themes:
+            theme_path = themes_path / theme_name
+            if theme_path.exists():
+                theme_layout_templates = self._discover_from_layouts_dir(
+                    theme_path / "layouts",
+                )
+                theme_templates.extend(theme_layout_templates)
+                logger.debug(
+                    "Found %s templates in theme '%s'",
+                    len(theme_layout_templates),
+                    theme_name,
+                )
+            else:
+                logger.warning("Theme directory not found: %s", theme_path)
+
+        return theme_templates
+
+    def _discover_from_layouts_dir(self, layouts_path: Path) -> list[HugoTemplate]:
+        """Discover template files from a layouts directory.
+
+        Args:
+            layouts_path: Path to a layouts directory
+
+        Returns:
             List of HugoTemplate objects
 
         """
-        templates = []
+        templates: list[HugoTemplate] = []
 
-        # Look for layouts directory
-        layouts_path = project_path / "layouts"
         if not layouts_path.exists():
+            logger.debug("Layouts directory does not exist: %s", layouts_path)
             return templates
 
         # Discover all template files
@@ -63,10 +158,37 @@ class TemplateDiscovery:
             ):
                 template = HugoTemplate(
                     file_path=template_file,
-                    template_type=HugoTemplateParser._determine_template_type(
+                    template_type=HugoTemplateParser.determine_template_type(
                         template_file,
                     ),
                 )
                 templates.append(template)
 
         return templates
+
+    def _auto_detect_themes(self, project_path: Path) -> list[str]:
+        """Auto-detect themes by scanning themes directory.
+
+        Falls back when hugo config is not available.
+
+        Args:
+            project_path: Path to Hugo project directory
+
+        Returns:
+            List of detected theme names
+
+        """
+        themes: list[str] = []
+        themes_path = project_path / "themes"
+
+        if not themes_path.exists():
+            logger.debug("No themes directory found for auto-detection")
+            return themes
+
+        # Find all subdirectories in themes/ that contain layouts/
+        for item in themes_path.iterdir():
+            if item.is_dir() and (item / "layouts").exists():
+                themes.append(item.name)
+                logger.debug("Auto-detected theme: %s", item.name)
+
+        return sorted(themes)  # Consistent ordering for reproducible results

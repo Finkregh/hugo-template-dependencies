@@ -16,9 +16,10 @@ from rich.tree import Tree
 
 from .analyzer.template_discovery import TemplateDiscovery
 from .analyzer.template_parser import HugoTemplateParser
+from .builtin_templates import get_template_by_name
 from .config.parser import HugoConfigParser
-from .error_handling import ErrorHandler
-from .graph.hugo_graph import HugoDependencyGraph
+from .error_handling import ErrorHandler, HugoCommandError
+from .graph.hugo_graph import HugoDependencyGraph, HugoTemplate, TemplateType
 from .modules.resolver import HugoModuleResolver
 from .output.dot_formatter import DOTFormatter
 from .output.json_formatter import JSONFormatter
@@ -36,12 +37,11 @@ app = typer.Typer(
 console = Console()
 
 
-def _build_partial_lookup(parsed_templates: dict, project_path: Path) -> dict:
+def _build_partial_lookup(parsed_templates: dict) -> dict:
     """Build a lookup table mapping partial reference names to template objects.
 
     Args:
         parsed_templates: Dictionary of template path -> HugoTemplate
-        project_path: Path to the Hugo project root
 
     Returns:
         Dictionary mapping partial reference names to HugoTemplate objects
@@ -85,11 +85,22 @@ def _build_partial_lookup(parsed_templates: dict, project_path: Path) -> dict:
             # Store as: "calendar_icon.html"
             lookup[path.name] = template
 
+            # Store as: "calendar_icon" (without .html extension)
+            # Hugo supports both {{ partial "icon.html" }} and {{ partial "icon" }}
+            if path.name.endswith(".html"):
+                name_without_ext = path.name[:-5]  # Remove '.html'
+                lookup[name_without_ext] = template
+
             # Store as: "partials/subdir/name.html" for nested partials
             if len(relative_path.parts) > 2:  # noqa: PLR2004 needs_refactoring
                 # e.g., "_partials/recurrence/debug_output.html" -> "recurrence/debug_output.html"
                 subpath = Path(*relative_path.parts[1:])
                 lookup[str(subpath)] = template
+
+                # Also store nested partial without .html extension
+                if str(subpath).endswith(".html"):
+                    subpath_without_ext = str(subpath)[:-5]  # Remove '.html'
+                    lookup[subpath_without_ext] = template
 
     return lookup
 
@@ -117,7 +128,7 @@ def _build_block_lookup(parsed_templates: dict) -> dict:
 
 
 @app.command()
-def analyze(  # noqa: PLR0912, PLR0915, PLR0913
+def analyze(  # noqa: PLR0912, PLR0915
     project_path: Path = typer.Argument(
         default_factory=Path.cwd,
         help="Path to Hugo project directory (defaults to current directory)",
@@ -126,14 +137,14 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
         dir_okay=True,
         resolve_path=True,
     ),
-    format: str = typer.Option(
+    output_format: str = typer.Option(
         "tree",
         "--format",
         "-f",
         help="Output format: tree, json, dot, mermaid",
         show_default=True,
     ),
-    output_file: Path = typer.Option(
+    output_file: Path | None = typer.Option(
         None,
         "--output-file",
         "-o",
@@ -145,12 +156,6 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
         help="Include dependencies from Hugo modules",
         show_default=True,
     ),
-    # not implemented yet
-    # ignore_patterns: list[str] = typer.Option(
-    #     [],
-    #     "--ignore",
-    #     help="Patterns to ignore (can be used multiple times)",
-    # ),
     show_progress: bool = typer.Option(
         True,
         "--progress/--no-progress",
@@ -197,15 +202,9 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
     effective_verbose = verbose and not quiet
     effective_debug = debug and not quiet
 
-    # Create status console for proper output routing
     # When using -o flag: status messages to stdout, content to file
     # When not using -o flag: status messages to stderr, content to stdout
-    if output_file:
-        status_console = console  # Use regular console (stdout) when writing content to file
-    else:
-        status_console = Console(
-            file=sys.stderr,
-        )  # Use stderr when content goes to stdout
+    status_console = console if output_file else Console(file=sys.stderr)
 
     # Initialize error handler and progress reporter with status_console
     error_handler = ErrorHandler(console=status_console, verbose=effective_verbose)
@@ -218,7 +217,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
         status_console.print(
             f"[blue]🔍 Analyzing Hugo project at:[/blue] {project_path}",
         )
-        status_console.print(f"[blue]📊 Output format:[/blue] {format}")
+        status_console.print(f"[blue]📊 Output format:[/blue] {output_format}")
         status_console.print(f"[blue]📦 Include modules:[/blue] {include_modules}")
         status_console.print(
             f"[blue]⚙️  Progress bars:[/blue] {'enabled' if effective_show_progress else 'disabled'}",
@@ -239,7 +238,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
             "🔍 Discovering Hugo templates",
         )
 
-        # Discover local templates
+        # Discover builtin templates
         discovery = TemplateDiscovery()
         templates = discovery.discover_templates(project_path)
 
@@ -263,7 +262,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                     progress_reporter.update_subtask("modules", i + 1, len(modules))
                     module_templates = module_resolver.discover_module_templates(module)
                     templates.extend(module_templates)
-                except (OSError, ValueError) as e:  # noqa: PERF203
+                except (OSError, ValueError) as e:
                     error_handler.handle_dependency_resolution_error(
                         source_file=project_path,
                         target_dependency=str(module),
@@ -347,7 +346,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 ValueError,
                 KeyError,
                 UnicodeDecodeError,
-            ) as e:  # noqa: PERF203
+            ) as e:
                 # Enhanced error handling with context
                 error_handler.handle_template_parsing_error(
                     file_path=template.file_path,
@@ -363,7 +362,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 "\n[bold cyan]🔍 Building partial lookup table...[/bold cyan]",
             )
 
-        partial_lookup = _build_partial_lookup(parsed_templates, project_path)
+        partial_lookup = _build_partial_lookup(parsed_templates)
 
         if effective_debug:
             status_console.print(
@@ -459,6 +458,112 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             f"[dim](resolved as block definition)[/dim]",
                                         )
                                 else:
+                                    # Generic block resolution: try to find any
+                                    # {{ define }} block matching the partial call.
+                                    # Handles patterns like:
+                                    # - partial "_inline/qr" → define "_partials/_inline/qr"
+                                    # - partial "custom/block" → define "custom/block"
+                                    block_resolved = False
+                                    for (
+                                        block_name,
+                                        block_template,
+                                    ) in block_lookup.items():
+                                        # Check for direct match with target_name
+                                        if block_name == target_name:
+                                            continue  # Already checked above
+
+                                        # Check for _partials/ prefixed version
+                                        if block_name == f"_partials/{target_name}":
+                                            graph.add_include_dependency(
+                                                source=parsed,
+                                                target=block_template,
+                                                include_type=dep["type"],
+                                                line_number=dep["line_number"],
+                                                context=dep["context"],
+                                            )
+                                            resolved_count += 1
+                                            block_resolved = True
+
+                                            if effective_debug:
+                                                status_console.print(
+                                                    f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                    f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                    f"[dim](resolved as block: {block_name})[/dim]",
+                                                )
+                                            break
+
+                                        # Check for partial path matches
+                                        # (e.g., "qr" → "_partials/_inline/qr")
+                                        if "/" in target_name:
+                                            # For paths like "_inline/qr", check if block ends with the same path
+                                            target_parts = target_name.split("/")
+                                            block_parts = block_name.split("/")
+                                            if (
+                                                len(target_parts) <= len(block_parts)
+                                                and target_parts
+                                                == block_parts[-len(target_parts) :]
+                                            ):
+                                                graph.add_include_dependency(
+                                                    source=parsed,
+                                                    target=block_template,
+                                                    include_type=dep["type"],
+                                                    line_number=dep["line_number"],
+                                                    context=dep["context"],
+                                                )
+                                                resolved_count += 1
+                                                block_resolved = True
+
+                                                if effective_debug:
+                                                    status_console.print(
+                                                        f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                        f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                        f"[dim](resolved as block: {block_name})[/dim]",
+                                                    )
+                                                break
+
+                                    if block_resolved:
+                                        continue
+                                    # Try builtin template resolution (Hugo embedded templates)
+                                    builtin_template = get_template_by_name(target_name)
+                                    if builtin_template:
+                                        # Create placeholder node for builtin template (exists outside project)
+                                        template_type = (
+                                            TemplateType.PARTIAL
+                                            if builtin_template.category == "partials"
+                                            else (
+                                                TemplateType.SHORTCODE
+                                                if builtin_template.category
+                                                == "shortcodes"
+                                                else TemplateType.TEMPLATE
+                                            )
+                                        )
+
+                                        builtin_placeholder = HugoTemplate(
+                                            file_path=Path(
+                                                f"<builtin>/{builtin_template.path}",
+                                            ),
+                                            template_type=template_type,
+                                            dependencies=[],
+                                            source="builtin",
+                                        )
+
+                                        graph.add_include_dependency(
+                                            source=parsed,
+                                            target=builtin_placeholder,
+                                            include_type=dep["type"],
+                                            line_number=dep["line_number"],
+                                            context=dep["context"],
+                                        )
+                                        resolved_count += 1
+
+                                        if effective_debug:
+                                            status_console.print(
+                                                f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                f"[dim](resolved as builtin: {builtin_template.category})[/dim]",
+                                            )
+                                        continue
+
                                     # Check if this dependency is conditional (optional)
                                     is_conditional = dep.get("is_conditional", False)
 
@@ -516,7 +621,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                                 f"Could not resolve {dep['type']} reference: {target_name}",
                                             ),
                                         )
-            except (OSError, ValueError, KeyError) as e:  # noqa: PERF203
+            except (OSError, ValueError, KeyError) as e:
                 # Enhanced error handling with context
                 error_handler.handle_template_parsing_error(
                     file_path=Path(template_path),
@@ -534,7 +639,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
 
         # Create a lookup table for resolving partial names to actual templates
         # This maps partial reference names (e.g., "recurrence/debug_output.html") to template node IDs
-        partial_lookup = _build_partial_lookup(parsed_templates, project_path)
+        partial_lookup = _build_partial_lookup(parsed_templates)
 
         # Create a lookup table for resolving block definitions to template objects
         # This maps block definition names (e.g., "RenderImageSimple") to template objects
@@ -573,6 +678,96 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                         context=dep["context"],
                                     )
                                 else:
+                                    # Generic block resolution: try to find any
+                                    # {{ define }} block matching the partial call.
+                                    # Handles patterns like:
+                                    # - partial "_inline/qr" → define "_partials/_inline/qr"
+                                    # - partial "custom/block" → define "custom/block"
+                                    block_resolved = False
+                                    for (
+                                        block_name,
+                                        block_template,
+                                    ) in block_lookup.items():
+                                        # Check for direct match with target_name
+                                        if block_name == target_name:
+                                            continue  # Already checked above
+
+                                        # Check for _partials/ prefixed version
+                                        if block_name == f"_partials/{target_name}":
+                                            graph.add_include_dependency(
+                                                source=parsed,
+                                                target=block_template,
+                                                include_type=dep["type"],
+                                                line_number=dep["line_number"],
+                                                context=dep["context"],
+                                            )
+                                            block_resolved = True
+                                            break
+
+                                        # Check for partial path matches
+                                        # (e.g., "qr" → "_partials/_inline/qr")
+                                        if "/" in target_name:
+                                            # For paths like "_inline/qr", check if block ends with the same path
+                                            target_parts = target_name.split("/")
+                                            block_parts = block_name.split("/")
+                                            if (
+                                                len(target_parts) <= len(block_parts)
+                                                and target_parts
+                                                == block_parts[-len(target_parts) :]
+                                            ):
+                                                graph.add_include_dependency(
+                                                    source=parsed,
+                                                    target=block_template,
+                                                    include_type=dep["type"],
+                                                    line_number=dep["line_number"],
+                                                    context=dep["context"],
+                                                )
+                                                block_resolved = True
+                                                break
+
+                                    if block_resolved:
+                                        continue
+                                    # Try builtin template resolution (Hugo embedded templates)
+                                    builtin_template = get_template_by_name(target_name)
+                                    if builtin_template:
+                                        # Create placeholder node for builtin template (exists outside project)
+                                        template_type = (
+                                            TemplateType.PARTIAL
+                                            if builtin_template.category == "partials"
+                                            else (
+                                                TemplateType.SHORTCODE
+                                                if builtin_template.category
+                                                == "shortcodes"
+                                                else TemplateType.TEMPLATE
+                                            )
+                                        )
+
+                                        builtin_placeholder = HugoTemplate(
+                                            file_path=Path(
+                                                f"<builtin>/{builtin_template.path}",
+                                            ),
+                                            template_type=template_type,
+                                            dependencies=[],
+                                            source="builtin",
+                                        )
+
+                                        graph.add_include_dependency(
+                                            source=parsed,
+                                            target=builtin_placeholder,
+                                            include_type=dep["type"],
+                                            line_number=dep["line_number"],
+                                            context=dep["context"],
+                                        )
+                                        resolved_count += 1
+
+                                        if effective_debug:
+                                            status_console.print(
+                                                f"[dim]  ✓ {parsed.file_path.name}[/dim] "
+                                                f"[dim cyan]→[/dim cyan] [green]{target_name}[/green] "
+                                                f"[dim](resolved as builtin: {builtin_template.category})[/dim]",
+                                            )
+                                        continue
+
                                     # Check if this dependency is conditional (optional)
                                     is_conditional = dep.get("is_conditional", False)
 
@@ -609,7 +804,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                                 f"Could not resolve {dep['type']} reference: {target_name}",
                                             ),
                                         )
-            except (OSError, ValueError, KeyError) as e:  # noqa: PERF203
+            except (OSError, ValueError, KeyError) as e:
                 # Enhanced error handling with context
                 error_handler.handle_template_parsing_error(
                     file_path=Path(template_path),
@@ -655,15 +850,15 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 # When not using -o: status messages go to stderr, content to stdout
                 if not quiet and description != "Output":
                     status_console.print(f"[blue]{description}:[/blue]")
-                # Content always goes to stdout for piping/redirection unless quiet
-                if not quiet:
-                    sys.stdout.write(content)
+                # Content always goes to stdout for piping/redirection
+                # Use typer.echo() instead of sys.stdout.write() for proper test capture
+                typer.echo(content, nl=False)
 
-        if format == "tree":
+        if output_format == "tree":
             tree = Tree(f"📁 Hugo Project: {project_path.name}")
 
             # Add templates by type
-            for template_type in [
+            for template_type_name in [
                 "layout",
                 "partial",
                 "single",
@@ -671,20 +866,17 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 "baseof",
                 "index",
             ]:
-                type_templates = graph.get_templates_by_type(template_type)
+                type_templates = graph.get_templates_by_type(template_type_name)
                 if type_templates:
-                    type_dir = tree.add(f"📂 {template_type}s/")
+                    type_dir = tree.add(f"📂 {template_type_name}s/")
                     for template in type_templates:
                         type_dir.add(f"📄 {template.display_name}")
 
             # For tree output, we need to capture the rich tree output
             if output_file:
-                file_console = FileConsole(
-                    file=open(output_file, "w", encoding="utf-8"),
-                    width=80,
-                )
-                file_console.print(tree)
-                file_console.file.close()
+                with open(output_file, "w", encoding="utf-8") as f:
+                    file_console = FileConsole(file=f, width=80)
+                    file_console.print(tree)
                 if not quiet:
                     status_console.print(
                         f"[green]Tree output saved to:[/green] {output_file}",
@@ -693,15 +885,15 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                 # Tree output goes to stdout (via regular console)
                 console.print(tree)
 
-        elif format == "mermaid":
-            formatter = MermaidFormatter(graph)
-            mermaid_output = formatter.format_with_styles()
+        elif output_format == "mermaid":
+            mermaid_formatter = MermaidFormatter(graph)
+            mermaid_output = mermaid_formatter.format_with_styles()
             write_output(mermaid_output, "Mermaid Graph")
 
-        elif format == "json":
-            formatter = JSONFormatter(graph)
+        elif output_format == "json":
+            json_formatter = JSONFormatter(graph)
             if output_file:
-                formatter.save_to_file(
+                json_formatter.save_to_file(
                     output_file,
                     format_type="detailed",
                     validate_output=True,
@@ -711,24 +903,24 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                         f"[green]JSON output saved to:[/green] {output_file}",
                     )
             else:
-                json_output = formatter.format_detailed()
+                json_output = json_formatter.format_detailed()
                 write_output(json_output, "JSON Output")
 
-        elif format == "dot":
-            formatter = DOTFormatter(graph)
+        elif output_format == "dot":
+            dot_formatter = DOTFormatter(graph)
             if output_file:
-                formatter.save_to_file(str(output_file), format_type="clustered")
+                dot_formatter.save_to_file(str(output_file), format_type="clustered")
                 if not quiet:
                     status_console.print(
                         f"[green]DOT output saved to:[/green] {output_file}",
                     )
             else:
-                dot_output = formatter.format_clustered()
+                dot_output = dot_formatter.format_clustered()
                 write_output(dot_output, "DOT Output")
 
         else:
             error_handler.handle_configuration_error(
-                f"Output format '{format}' is not supported",
+                f"Output format '{output_format}' is not supported",
                 config_file=None,
             )
 
@@ -753,6 +945,24 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
     except KeyboardInterrupt:
         status_console.print("\n[yellow]Analysis cancelled by user[/yellow]")
         raise
+    except HugoCommandError as e:
+        # Clean error display for Hugo command failures
+        status_console.print(f"\n[red]✗ Hugo Configuration Error:[/red] {e.message}")
+        if (
+            hasattr(e, "context")
+            and e.context
+            and "stderr" in e.context
+            and e.context["stderr"]
+        ):
+            status_console.print(f"\n[dim]{e.context['stderr'].strip()}[/dim]")
+
+        # Show suggestions without stack trace
+        if hasattr(e, "suggestions") and e.suggestions:
+            status_console.print("\n[yellow]💡 Suggestions:[/yellow]")
+            for suggestion in e.suggestions:
+                status_console.print(f"  • {suggestion}")
+
+        raise typer.Exit(1) from e
     except Exception as e:
         error_handler.handle_configuration_error(
             f"Analysis failed: {e}",

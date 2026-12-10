@@ -1,0 +1,267 @@
+%%{
+  init: {
+    "layout": "elk"
+  }
+}%%
+
+graph TD
+    builtin_markup_render_heading["_markup/render-heading.html"]:::template
+    github_com/google/docsy_all["all.html"]:::template
+    github_com/google/docsy_td_content_after_header["_td-content-after-header.html"]:::template
+    github_com/google/docsy_404["404.html"]:::template
+    github_com/google/docsy_taxonomy["taxonomy.html"]:::template
+    github_com/google/docsy_baseof["baseof.html"]:::template
+    github_com/google/docsy_td_content["_td-content.html"]:::template
+    github_com/google/docsy_search["search.html"]:::template
+    github_com/google/docsy_term["term.html"]:::template
+    github_com/google/docsy_swagger_single["swagger/single.html"]:::template
+    github_com/google/docsy_swagger_list["swagger/list.html"]:::template
+    github_com/google/docsy_swagger_baseof["swagger/baseof.html"]:::template
+    github_com/google/docsy_markup_render_codeblock_math["_markup/render-codeblock-math.html"]:::template
+    github_com/google/docsy_markup_render_codeblock_chem["_markup/render-codeblock-chem.html"]:::template
+    github_com/google/docsy_markup_render_blockquote_alert["_markup/render-blockquote-alert.html"]:::template
+    github_com/google/docsy_markup_render_codeblock_mermaid["_markup/render-codeblock-mermaid.html"]:::template
+    github_com/google/docsy_docs_single["docs/single.html"]:::template
+    github_com/google/docsy_docs_list["docs/list.html"]:::template
+    github_com/google/docsy_docs_list.print["docs/list.print.html"]:::template
+    github_com/google/docsy_docs_baseof["docs/baseof.html"]:::template
+    github_com/google/docsy_docs_baseof.print["docs/baseof.print.html"]:::template
+    github_com/google/docsy_blog_single["blog/single.html"]:::template
+    github_com/google/docsy_blog_list["blog/list.html"]:::template
+    github_com/google/docsy_blog_baseof["blog/baseof.html"]:::template
+    github_com/google/docsy_blog_baseof.print["blog/baseof.print.html"]:::template
+    github_com/google/docsy_blog_section.print["blog/section.print.html"]:::template
+    github_com/google/docsy_blog_td_content["blog/_td-content.html"]:::template
+    github_com/google/docsy_partials_search_input["_partials/search-input.html"]:::partial
+    github_com/google/docsy_partials_page_meta_lastmod["_partials/page-meta-lastmod.html"]:::partial
+    github_com/google/docsy_partials_navbar["_partials/navbar.html"]:::partial
+    github_com/google/docsy_partials_feedback["_partials/feedback.html"]:::partial
+    github_com/google/docsy_partials_pager["_partials/pager.html"]:::partial
+    github_com/google/docsy_partials_community_links["_partials/community_links.html"]:::partial
+    github_com/google/docsy_partials_section_index["_partials/section-index.html"]:::partial
+    github_com/google/docsy_partials_featured_image["_partials/featured-image.html"]:::partial
+    github_com/google/docsy_partials_taxonomy_terms_article_wrapper["_partials/taxonomy_terms_article_wrapper.html"]:::partial
+    github_com/google/docsy_partials_toc["_partials/toc.html"]:::partial
+    github_com/google/docsy_partials_taxonomy_terms_cloud["_partials/taxonomy_terms_cloud.html"]:::partial
+    github_com/google/docsy_partials_taxonomy_terms_article["_partials/taxonomy_terms_article.html"]:::partial
+    github_com/google/docsy_partials_disqus_comment["_partials/disqus-comment.html"]:::partial
+    github_com/google/docsy_partials_scripts["_partials/scripts.html"]:::partial
+    github_com/google/docsy_partials_page_meta_links["_partials/page-meta-links.html"]:::partial
+    github_com/google/docsy_partials_favicons["_partials/favicons.html"]:::partial
+    github_com/google/docsy_partials_page_description["_partials/page-description.html"]:::partial
+    github_com/google/docsy_partials_dark_mode_config["_partials/dark-mode-config.html"]:::partial
+    github_com/google/docsy_partials_taxonomy_terms_clouds["_partials/taxonomy_terms_clouds.html"]:::partial
+    github_com/google/docsy_partials_navbar_lang_selector["_partials/navbar-lang-selector.html"]:::partial
+    github_com/google/docsy_partials_version_banner["_partials/version-banner.html"]:::partial
+    github_com/google/docsy_partials_breadcrumb["_partials/breadcrumb.html"]:::partial
+    github_com/google/docsy_partials_theme_toggler["_partials/theme-toggler.html"]:::partial
+    github_com/google/docsy_partials_reading_time["_partials/reading-time.html"]:::partial
+    github_com/google/docsy_partials_sidebar_tree["_partials/sidebar-tree.html"]:::partial
+    github_com/google/docsy_partials_head_css["_partials/head-css.html"]:::partial
+    github_com/google/docsy_partials_head["_partials/head.html"]:::partial
+    github_com/google/docsy_partials_footer["_partials/footer.html"]:::partial
+    github_com/google/docsy_partials_sidebar["_partials/sidebar.html"]:::partial
+    github_com/google/docsy_partials_navbar_version_selector["_partials/navbar-version-selector.html"]:::partial
+    github_com/google/docsy_partials_outputformat["_partials/outputformat.html"]:::partial
+    github_com/google/docsy_shortcodes_pageinfo["_shortcodes/pageinfo.html"]
+    github_com/google/docsy_shortcodes_imgproc["_shortcodes/imgproc.html"]
+    github_com/google/docsy_shortcodes_iframe["_shortcodes/iframe.html"]
+    github_com/google/docsy_shortcodes_conditional_text["_shortcodes/conditional-text.html"]
+    github_com/google/docsy_shortcodes_card["_shortcodes/card.html"]
+    github_com/google/docsy_shortcodes_readfile["_shortcodes/readfile.html"]
+    github_com/google/docsy_shortcodes_alert["_shortcodes/alert.html"]
+    github_com/google/docsy_shortcodes_comment["_shortcodes/comment.html"]
+    github_com/google/docsy_shortcodes_redoc["_shortcodes/redoc.html"]
+    github_com/google/docsy_shortcodes_swaggerui["_shortcodes/swaggerui.html"]
+    github_com/google/docsy_shortcodes_param["_shortcodes/_param.html"]
+    github_com/google/docsy_shortcodes_tab["_shortcodes/tab.html"]
+    github_com/google/docsy_shortcodes_tabpane["_shortcodes/tabpane.html"]
+    github_com/google/docsy_shortcodes_cardpane["_shortcodes/cardpane.html"]
+    github_com/google/docsy_community_list["community/list.html"]:::template
+    github_com/google/docsy_shortcodes_blocks_cover["_shortcodes/blocks/cover.html"]
+    github_com/google/docsy_shortcodes_blocks_lead["_shortcodes/blocks/lead.html"]
+    github_com/google/docsy_shortcodes_blocks_section["_shortcodes/blocks/section.html"]
+    github_com/google/docsy_shortcodes_blocks_link_down["_shortcodes/blocks/link-down.html"]
+    github_com/google/docsy_shortcodes_blocks_feature["_shortcodes/blocks/feature.html"]
+    github_com/google/docsy_partials_footer_center["_partials/footer/center.html"]:::partial
+    github_com/google/docsy_partials_footer_copyright["_partials/footer/copyright.html"]:::partial
+    github_com/google/docsy_partials_footer_right["_partials/footer/right.html"]:::partial
+    github_com/google/docsy_partials_footer_links["_partials/footer/links.html"]:::partial
+    github_com/google/docsy_partials_footer_left["_partials/footer/left.html"]:::partial
+    github_com/google/docsy_partials_td_scrollspy_attr["_partials/td/scrollspy-attr.txt"]:::partial
+    github_com/google/docsy_partials_td_render_heading["_partials/td/render-heading.html"]:::partial
+    github_com/google/docsy_partials_print_content_blog["_partials/print/content-blog.html"]:::partial
+    github_com/google/docsy_partials_print_toc_li_blog["_partials/print/toc-li-blog.html"]:::partial
+    github_com/google/docsy_partials_print_page_heading["_partials/print/page-heading.html"]:::partial
+    github_com/google/docsy_partials_print_render["_partials/print/render.html"]:::partial
+    github_com/google/docsy_partials_print_toc_li["_partials/print/toc-li.html"]:::partial
+    github_com/google/docsy_partials_print_content["_partials/print/content.html"]:::partial
+    github_com/google/docsy_partials_hooks_head_end["_partials/hooks/head-end.html"]:::partial
+    github_com/google/docsy_partials_hooks_body_end["_partials/hooks/body-end.html"]:::partial
+    github_com/google/docsy_partials_scripts_katex["_partials/scripts/katex.html"]:::partial
+    github_com/google/docsy_partials_scripts_mermaid["_partials/scripts/mermaid.html"]:::partial
+    github_com/google/docsy_partials_scripts_math["_partials/scripts/math.html"]:::partial
+    builtin_partials_pagination["<builtin>/_partials/pagination.html"]:::partial
+    builtin_markup_render_heading -->|includes| github_com/google/docsy_partials_td_render_heading
+    github_com/google/docsy_taxonomy -->|includes| github_com/google/docsy_partials_taxonomy_terms_cloud
+    github_com/google/docsy_td_content -->|includes| github_com/google/docsy_partials_taxonomy_terms_article_wrapper
+    github_com/google/docsy_td_content -->|includes| github_com/google/docsy_partials_reading_time
+    github_com/google/docsy_td_content -->|includes| github_com/google/docsy_partials_feedback
+    github_com/google/docsy_td_content -->|includes| github_com/google/docsy_partials_disqus_comment
+    github_com/google/docsy_td_content -->|includes| github_com/google/docsy_partials_page_meta_lastmod
+    github_com/google/docsy_swagger_list -->|includes| github_com/google/docsy_partials_taxonomy_terms_article_wrapper
+    github_com/google/docsy_swagger_list -->|includes| github_com/google/docsy_partials_reading_time
+    github_com/google/docsy_swagger_list -->|includes| github_com/google/docsy_partials_section_index
+    github_com/google/docsy_swagger_list -->|includes| github_com/google/docsy_partials_feedback
+    github_com/google/docsy_swagger_list -->|includes| github_com/google/docsy_partials_disqus_comment
+    github_com/google/docsy_swagger_list -->|includes| github_com/google/docsy_partials_page_meta_lastmod
+    github_com/google/docsy_markup_render_codeblock_math -->|includes| github_com/google/docsy_partials_scripts_math
+    github_com/google/docsy_markup_render_codeblock_chem -->|includes| github_com/google/docsy_partials_scripts_math
+    github_com/google/docsy_docs_list -->|includes| github_com/google/docsy_partials_taxonomy_terms_article_wrapper
+    github_com/google/docsy_docs_list -->|includes| github_com/google/docsy_partials_reading_time
+    github_com/google/docsy_docs_list -->|includes| github_com/google/docsy_partials_section_index
+    github_com/google/docsy_docs_list -->|includes| github_com/google/docsy_partials_feedback
+    github_com/google/docsy_docs_list -->|includes| github_com/google/docsy_partials_disqus_comment
+    github_com/google/docsy_docs_list -->|includes| github_com/google/docsy_partials_page_meta_lastmod
+    github_com/google/docsy_docs_list.print -->|includes| github_com/google/docsy_partials_print_render
+    github_com/google/docsy_blog_list -->|includes| github_com/google/docsy_partials_taxonomy_terms_article_wrapper
+    github_com/google/docsy_blog_list -->|includes| github_com/google/docsy_partials_reading_time
+    github_com/google/docsy_blog_list -->|includes| github_com/google/docsy_partials_featured_image
+    github_com/google/docsy_blog_list -->|includes| builtin_partials_pagination
+    github_com/google/docsy_blog_section.print -->|includes| github_com/google/docsy_partials_print_render
+    github_com/google/docsy_blog_td_content -->|includes| github_com/google/docsy_partials_taxonomy_terms_article_wrapper
+    github_com/google/docsy_blog_td_content -->|includes| github_com/google/docsy_partials_reading_time
+    github_com/google/docsy_blog_td_content -->|includes| github_com/google/docsy_partials_disqus_comment
+    github_com/google/docsy_blog_td_content -->|includes| github_com/google/docsy_partials_pager
+    github_com/google/docsy_blog_td_content -->|includes| github_com/google/docsy_partials_page_meta_lastmod
+    github_com/google/docsy_partials_community_links -->|includes| github_com/google/docsy_partials_community_links
+    github_com/google/docsy_partials_taxonomy_terms_article_wrapper -->|includes| github_com/google/docsy_partials_taxonomy_terms_article
+    github_com/google/docsy_partials_taxonomy_terms_clouds -->|includes| github_com/google/docsy_partials_taxonomy_terms_cloud
+    github_com/google/docsy_partials_breadcrumb -->|includes| github_com/google/docsy_partials_breadcrumb
+    github_com/google/docsy_partials_footer -->|includes| github_com/google/docsy_partials_footer_left
+    github_com/google/docsy_partials_footer -->|includes| github_com/google/docsy_partials_footer_right
+    github_com/google/docsy_partials_footer -->|includes| github_com/google/docsy_partials_footer_center
+    github_com/google/docsy_community_list -->|includes| github_com/google/docsy_partials_community_links
+    github_com/google/docsy_partials_footer_center -->|includes| github_com/google/docsy_partials_footer_copyright
+    github_com/google/docsy_partials_footer_right -->|includes| github_com/google/docsy_partials_footer_links
+    github_com/google/docsy_partials_footer_left -->|includes| github_com/google/docsy_partials_footer_links
+    github_com/google/docsy_partials_td_render_heading -->|includes| github_com/google/docsy_partials_td_render_heading
+    github_com/google/docsy_partials_print_render -->|includes| github_com/google/docsy_partials_print_toc_li
+    github_com/google/docsy_partials_print_render -->|includes| github_com/google/docsy_partials_print_content
+    github_com/google/docsy_partials_print_render -->|includes| github_com/google/docsy_partials_print_page_heading
+    github_com/google/docsy_partials_print_render -->|includes| github_com/google/docsy_partials_print_render
+    subgraph builtin_templates ["Builtin Templates"]
+        builtin_markup_render_heading
+        builtin_partials_pagination
+    end
+
+    subgraph builtin_google_docsy ["Module: github.com/google/docsy"]
+        github_com/google/docsy_all
+        github_com/google/docsy_td_content_after_header
+        github_com/google/docsy_404
+        github_com/google/docsy_taxonomy
+        github_com/google/docsy_baseof
+        github_com/google/docsy_td_content
+        github_com/google/docsy_search
+        github_com/google/docsy_term
+        github_com/google/docsy_swagger_single
+        github_com/google/docsy_swagger_list
+        github_com/google/docsy_swagger_baseof
+        github_com/google/docsy_markup_render_codeblock_math
+        github_com/google/docsy_markup_render_codeblock_chem
+        github_com/google/docsy_markup_render_blockquote_alert
+        github_com/google/docsy_markup_render_codeblock_mermaid
+        github_com/google/docsy_docs_single
+        github_com/google/docsy_docs_list
+        github_com/google/docsy_docs_list.print
+        github_com/google/docsy_docs_baseof
+        github_com/google/docsy_docs_baseof.print
+        github_com/google/docsy_blog_single
+        github_com/google/docsy_blog_list
+        github_com/google/docsy_blog_baseof
+        github_com/google/docsy_blog_baseof.print
+        github_com/google/docsy_blog_section.print
+        github_com/google/docsy_blog_td_content
+        github_com/google/docsy_partials_search_input
+        github_com/google/docsy_partials_page_meta_lastmod
+        github_com/google/docsy_partials_navbar
+        github_com/google/docsy_partials_feedback
+        github_com/google/docsy_partials_pager
+        github_com/google/docsy_partials_community_links
+        github_com/google/docsy_partials_section_index
+        github_com/google/docsy_partials_featured_image
+        github_com/google/docsy_partials_taxonomy_terms_article_wrapper
+        github_com/google/docsy_partials_toc
+        github_com/google/docsy_partials_taxonomy_terms_cloud
+        github_com/google/docsy_partials_taxonomy_terms_article
+        github_com/google/docsy_partials_disqus_comment
+        github_com/google/docsy_partials_scripts
+        github_com/google/docsy_partials_page_meta_links
+        github_com/google/docsy_partials_favicons
+        github_com/google/docsy_partials_page_description
+        github_com/google/docsy_partials_dark_mode_config
+        github_com/google/docsy_partials_taxonomy_terms_clouds
+        github_com/google/docsy_partials_navbar_lang_selector
+        github_com/google/docsy_partials_version_banner
+        github_com/google/docsy_partials_breadcrumb
+        github_com/google/docsy_partials_theme_toggler
+        github_com/google/docsy_partials_reading_time
+        github_com/google/docsy_partials_sidebar_tree
+        github_com/google/docsy_partials_head_css
+        github_com/google/docsy_partials_head
+        github_com/google/docsy_partials_footer
+        github_com/google/docsy_partials_sidebar
+        github_com/google/docsy_partials_navbar_version_selector
+        github_com/google/docsy_partials_outputformat
+        github_com/google/docsy_shortcodes_pageinfo
+        github_com/google/docsy_shortcodes_imgproc
+        github_com/google/docsy_shortcodes_iframe
+        github_com/google/docsy_shortcodes_conditional_text
+        github_com/google/docsy_shortcodes_card
+        github_com/google/docsy_shortcodes_readfile
+        github_com/google/docsy_shortcodes_alert
+        github_com/google/docsy_shortcodes_comment
+        github_com/google/docsy_shortcodes_redoc
+        github_com/google/docsy_shortcodes_swaggerui
+        github_com/google/docsy_shortcodes_param
+        github_com/google/docsy_shortcodes_tab
+        github_com/google/docsy_shortcodes_tabpane
+        github_com/google/docsy_shortcodes_cardpane
+        github_com/google/docsy_community_list
+        github_com/google/docsy_shortcodes_blocks_cover
+        github_com/google/docsy_shortcodes_blocks_lead
+        github_com/google/docsy_shortcodes_blocks_section
+        github_com/google/docsy_shortcodes_blocks_link_down
+        github_com/google/docsy_shortcodes_blocks_feature
+        github_com/google/docsy_partials_footer_center
+        github_com/google/docsy_partials_footer_copyright
+        github_com/google/docsy_partials_footer_right
+        github_com/google/docsy_partials_footer_links
+        github_com/google/docsy_partials_footer_left
+        github_com/google/docsy_partials_td_scrollspy_attr
+        github_com/google/docsy_partials_td_render_heading
+        github_com/google/docsy_partials_print_content_blog
+        github_com/google/docsy_partials_print_toc_li_blog
+        github_com/google/docsy_partials_print_page_heading
+        github_com/google/docsy_partials_print_render
+        github_com/google/docsy_partials_print_toc_li
+        github_com/google/docsy_partials_print_content
+        github_com/google/docsy_partials_hooks_head_end
+        github_com/google/docsy_partials_hooks_body_end
+        github_com/google/docsy_partials_scripts_katex
+        github_com/google/docsy_partials_scripts_mermaid
+        github_com/google/docsy_partials_scripts_math
+    end
+
+
+    subgraph Legend
+        Template:::template
+        Partial:::partial
+        block:::block
+        module:::block
+    end
+
+classDef template fill:#00af00,stroke:#01579b,stroke-width:2px
+classDef partial fill:#af0000,stroke:#4a148c,stroke-width:2px
+classDef block fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px
+classDef module fill:#fff3e0,stroke:#e65100,stroke-width:2px

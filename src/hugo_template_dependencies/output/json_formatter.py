@@ -8,7 +8,7 @@ Follows JSON Graph Format standard with nodes/edges structure.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, ClassVar
 
@@ -53,6 +53,7 @@ class JSONFormatter:
                                 "template",
                                 "shortcode",
                                 "block",
+                                "builtin",
                                 "unknown",
                             ],
                         },
@@ -131,7 +132,7 @@ class JSONFormatter:
         """
         graph_data: dict[str, Any] = {
             "schema_version": schema_version,
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": datetime.now(UTC).isoformat(),
             "graph_type": "hugo_template_dependencies",
         }
 
@@ -281,7 +282,7 @@ class JSONFormatter:
             "generator": "hugo-deps",
             "totalNodes": self.graph.get_node_count(),
             "totalEdges": self.graph.get_edge_count(),
-            "analysis_date": datetime.now(timezone.utc).isoformat(),
+            "analysis_date": datetime.now(UTC).isoformat(),
         }
 
         # Add any additional metadata from the graph
@@ -469,14 +470,14 @@ class JSONFormatter:
         }
 
         # Node type statistics
-        node_types = {}
+        node_types: dict[str, int] = {}
         for _, data in self.graph.graph.nodes(data=True):
             node_type = data.get("type", "unknown")
             node_types[node_type] = node_types.get(node_type, 0) + 1
         stats["node_types"] = node_types
 
         # Edge relationship statistics
-        edge_relationships = {}
+        edge_relationships: dict[str, int] = {}
         for _, _, data in self.graph.graph.edges(data=True):
             relationship = data.get("relationship", "unknown")
             edge_relationships[relationship] = (

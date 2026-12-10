@@ -11,7 +11,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -19,7 +18,7 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
-requires-python = ">=3.10,<4.0"
+requires-python = ">=3.11,<4.0"
 dependencies = [
     "typer>=0.9.0",
     "toml>=0.10.2",
@@ -54,7 +53,12 @@ dev = [
     "mypy>=1.19.1",
     "types-jsonschema>=4.26.0.20260202",
     "types-networkx>=3.6.1.20251220",
+    "pytest-subprocess>=1.5.3",
+    "pyfakefs>=6.1.2",
 ]
+
+[[tool.uv.index]]
+url = "https://int.repositories.cloud.sap/artifactory/api/pypi/cia-pip-live/simple"
 
 [build-system]
 requires = ["hatchling"]
@@ -65,30 +69,39 @@ packages = ["src/hugo_template_dependencies"]
 
 [tool.ty.environment]
 python = "./.venv"
-python-version = "3.10"
+python-version = "3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 120
 fix = true
 
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+    "D203",   # incorrect-blank-line-before-class (conflicts with D211)
+    "D213",   # multi-line-summary-second-line (conflicts with D212)
     "D407",   # Missing dashed underline after section ("Returns") # formatting docstrings
     "FA102",  # future-required-type-annotation (FA102) # we dont use old python
     "FA100",  # see above
     "UP015",  # Unnecessary open mode parameters
     "PTH123", # `open()` should be replaced by `Path.open()`
     "C901",   # complexity
-    "TRY301", # Abstract `raise` to an inner function
-    "B008",   # Do not perform function call in argument defaults - false positive for typer.Argument/Option
+    "TRY301",   # Abstract `raise` to an inner function
+    "B008",     # Do not perform function call in argument defaults - false positive for typer.Argument/Option
+    "PLR0913",  # Too many arguments - exception base classes and CLI entry points legitimately need many params
+    "PLR0917",  # Too many positional arguments
+    "CPY001",   # Missing copyright
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"src/**/cli.py" = [
+    "FBT",     # typer requires bool = typer.Option(True/False, ...) for boolean CLI flags
+    "PERF203", # try-except in loop needed for per-item error handling with continue
+]
 "tests/**/*.py" = [
     # at least this three should be fine in tests:
     "S101", # asserts allowed in tests...
@@ -101,6 +114,8 @@ ignore = [
     "E501",    # line too long, often used log checks, mocks, ...
     "SLF001",  # Private member accessed
     "ANN002", "ANN003", "ANN202",
+    "FIX001", "TD001", "TD002", "TD003",
+    "S108",    # Probable insecure usage of temporary file or directory
     "PLC0415", # `import` should be at the top-level of a file
     "INP001",
 ]
@@ -110,6 +125,9 @@ ignore = [
 
 [tool.ruff.format]
 preview = true
+
+[tool.black]
+target-version = ["py311", "py312", "py313", "py314"]
 
 [tool.coverage.report]
 skip_empty = true

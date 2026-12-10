@@ -58,15 +58,15 @@ class HugoModuleResolver:
             try:
                 config = self.config_parser.parse_hugo_config(project_path)
             except ValueError as e:
-                logger.warning(f"Could not parse Hugo config: {e}")
+                logger.warning("Could not parse Hugo config: %s", e)
                 return []
 
         # Extract module imports and replacements
         module_imports = self.config_parser.extract_module_imports(config)
         replacements = self.config_parser.extract_module_replacements(config)
 
-        logger.debug(f"Found {len(module_imports)} module imports")
-        logger.debug(f"Found {len(replacements)} module replacements")
+        logger.debug("Found %s module imports", len(module_imports))
+        logger.debug("Found %s module replacements", len(replacements))
 
         if not module_imports:
             return []
@@ -74,9 +74,9 @@ class HugoModuleResolver:
         # Get cache directory
         try:
             cachedir = self.config_parser.get_cachedir(config)
-            logger.debug(f"Using cachedir: {cachedir}")
+            logger.debug("Using cachedir: %s", cachedir)
         except ValueError as e:
-            logger.warning(f"Could not get cachedir: {e}")
+            logger.warning("Could not get cachedir: %s", e)
             cachedir = None
 
         # Resolve each module import
@@ -91,7 +91,7 @@ class HugoModuleResolver:
             if module:
                 modules.append(module)
 
-        logger.debug(f"Resolved {len(modules)} modules")
+        logger.debug("Resolved %s modules", len(modules))
         return modules
 
     def _resolve_module_import(
@@ -120,7 +120,11 @@ class HugoModuleResolver:
             logger.debug("Module import missing 'path' field")
             return None
 
-        logger.debug(f"Resolving module import: {path} (version: {version or 'none'})")
+        logger.debug(
+            "Resolving module import: %s (version: %s)",
+            path,
+            version or "none",
+        )
 
         # Resolve using config parser with replacements
         resolved_path = self.config_parser.resolve_module_path(
@@ -131,16 +135,17 @@ class HugoModuleResolver:
         )
 
         if not resolved_path:
-            logger.warning(f"Config parser returned None for module: {path}")
+            logger.warning("Config parser returned None for module: %s", path)
             return None
 
         if not resolved_path.exists():
             logger.warning(
-                f"Config parser resolved path does not exist: {resolved_path}",
+                "Config parser resolved path does not exist: %s",
+                resolved_path,
             )
             return None
 
-        logger.debug(f"Successfully resolved {path}: {resolved_path}")
+        logger.debug("Successfully resolved %s: %s", path, resolved_path)
         return HugoModule(
             path=path,
             version=version,
@@ -157,32 +162,34 @@ class HugoModuleResolver:
             List of Hugo templates from the module
 
         """
-        logger.debug(f"Discovering templates in module: {module.path}")
-        logger.debug(f"  Resolved path: {module.resolved_path}")
+        logger.debug("Discovering templates in module: %s", module.path)
+        logger.debug("  Resolved path: %s", module.resolved_path)
 
         if not module.resolved_path:
-            logger.debug(f"  ✗ No resolved path for module {module.path}")
+            logger.debug("  ✗ No resolved path for module %s", module.path)
             return []
 
         if not module.resolved_path.exists():
-            logger.debug(f"  ✗ Resolved path does not exist: {module.resolved_path}")
+            logger.debug("  ✗ Resolved path does not exist: %s", module.resolved_path)
             return []
 
         # Look for layouts directory in module
         layouts_path = module.resolved_path / "layouts"
-        logger.debug(f"  Looking for layouts at: {layouts_path}")
+        logger.debug("  Looking for layouts at: %s", layouts_path)
 
         if not layouts_path.exists():
-            logger.debug(f"  ✗ Layouts directory does not exist: {layouts_path}")
+            logger.debug("  ✗ Layouts directory does not exist: %s", layouts_path)
             return []
 
-        logger.debug(f"  ✓ Found layouts directory: {layouts_path}")
-        logger.debug(f"  ✓ Found layouts directory: {layouts_path}")
+        logger.debug("  ✓ Found layouts directory: %s", layouts_path)
 
         # Discover templates in module layouts
         templates = []
         template_files = list(layouts_path.rglob("*"))
-        logger.debug(f"  Found {len(template_files)} files/dirs in layouts (recursive)")
+        logger.debug(
+            "  Found %s files/dirs in layouts (recursive)",
+            len(template_files),
+        )
 
         for template_file in template_files:
             if template_file.is_file() and template_file.suffix in {
@@ -198,15 +205,15 @@ class HugoModuleResolver:
                 ".mjs",
                 ".cjs",
             }:
-                logger.debug(f"    Adding template: {template_file.name}")
+                logger.debug("    Adding template: %s", template_file.name)
                 template = HugoTemplate(
                     file_path=template_file,
-                    template_type=HugoTemplateParser._determine_template_type(
+                    template_type=HugoTemplateParser.determine_template_type(
                         template_file,
                     ),
                     source=module.path,  # Add source information
                 )
                 templates.append(template)
 
-        logger.debug(f"  Total templates discovered: {len(templates)}")
+        logger.debug("  Total templates discovered: %s", len(templates))
         return templates

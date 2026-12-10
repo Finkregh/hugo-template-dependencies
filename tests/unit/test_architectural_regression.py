@@ -36,11 +36,11 @@ class TestArchitecturalFixes(unittest.TestCase):
         self.parser = HugoTemplateParser()
 
         # Create realistic test templates
-        self.local_template = HugoTemplate(
+        self.builtin_template = HugoTemplate(
             file_path=Path("/project/layouts/_partials/calendar_section.html"),
             template_type=TemplateType.PARTIAL,
             content='{{ partial "events/calendar-downloads.html" . }}',
-            source="local",
+            source="builtin",
         )
 
         self.module_template = HugoTemplate(
@@ -53,7 +53,7 @@ class TestArchitecturalFixes(unittest.TestCase):
         )
 
         # Add templates to graph
-        self.graph.add_template(self.local_template)
+        self.graph.add_template(self.builtin_template)
         self.graph.add_template(self.module_template)
 
     def test_regression_node_id_consistency(self) -> None:
@@ -66,7 +66,7 @@ class TestArchitecturalFixes(unittest.TestCase):
         """
         # Add edge to graph
         self.graph.add_include_dependency(
-            source=self.local_template,
+            source=self.builtin_template,
             target=self.module_template,
             include_type="partial",
         )
@@ -109,7 +109,7 @@ class TestArchitecturalFixes(unittest.TestCase):
         """
         # Add edge with complex module source
         self.graph.add_include_dependency(
-            source=self.local_template,
+            source=self.builtin_template,
             target=self.module_template,
             include_type="partial",
         )
@@ -132,14 +132,14 @@ class TestArchitecturalFixes(unittest.TestCase):
                 "___" not in sanitized_id
             ), f"Sanitized ID should not contain '___': {sanitized_id}"
 
-            # Local templates should have local_ prefix
-            if node_data["source"] == "local":
+            # Builtin templates should have builtin_ prefix
+            if node_data["source"] == "builtin":
                 assert sanitized_id.startswith(
-                    "local_",
-                ), f"Local template should have local_ prefix: {sanitized_id}"
+                    "builtin_",
+                ), f"Builtin template should have builtin_ prefix: {sanitized_id}"
 
             # Module templates should not start with underscores from path issues
-            elif node_data["source"] != "local":
+            elif node_data["source"] != "builtin":
                 assert not sanitized_id.startswith(
                     "___",
                 ), f"Module template should not start with '___': {sanitized_id}"
@@ -268,7 +268,7 @@ class TestArchitecturalFixes(unittest.TestCase):
             file_path=Path("/project/layouts/_partials/components/helper.html"),
             template_type=TemplateType.PARTIAL,
             content="<div>Helper</div>",
-            source="local",
+            source="builtin",
         )
 
         # Add all templates to graph
@@ -328,10 +328,14 @@ class TestArchitecturalFixes(unittest.TestCase):
         # All edges should connect to properly prefixed node IDs
         for edge in formatted_edges:
             if "yearly_frequency" in edge:
-                # Should connect to other module templates and local template
+                # Should connect to other module templates and builtin template
                 assert any(
                     target in edge
-                    for target in ["day_names_resolver", "interval_formatter", "local_"]
+                    for target in [
+                        "day_names_resolver",
+                        "interval_formatter",
+                        "builtin_",
+                    ]
                 ), f"yearly_frequency edge should connect to expected targets: {edge}"
 
     def test_regression_duplicate_resolution_prevention(self) -> None:
@@ -350,14 +354,14 @@ class TestArchitecturalFixes(unittest.TestCase):
             file_path=Path("/test/source.html"),
             template_type=TemplateType.PARTIAL,
             content='{{ partial "target.html" . }}',
-            source="local",
+            source="builtin",
         )
 
         target_template = HugoTemplate(
             file_path=Path("/test/target.html"),
             template_type=TemplateType.PARTIAL,
             content="<div>Target</div>",
-            source="local",
+            source="builtin",
         )
 
         self.graph.add_template(source_template)
@@ -375,7 +379,9 @@ class TestArchitecturalFixes(unittest.TestCase):
 
         # Mock with proper typing
         with patch.object(
-            self.graph, "add_include_dependency", side_effect=counting_add
+            self.graph,
+            "add_include_dependency",
+            side_effect=counting_add,
         ):
             # Parse dependencies
             content_str = (

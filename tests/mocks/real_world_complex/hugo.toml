@@ -1,0 +1,8 @@
+baseURL = "https://example.com/"
+languageCode = "en-us"
+title = "Real World Complex Site"
+theme = []
+
+[params]
+description = "A complex real-world Hugo site for testing"
+author = "Test Author"

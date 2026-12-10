@@ -10,7 +10,7 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 from rich.console import Console
 from rich.panel import Panel
@@ -26,7 +26,6 @@ from rich.progress import (
 )
 from rich.table import Table
 from rich.text import Text
-from typing_extensions import Self
 
 if TYPE_CHECKING:
     import types
@@ -118,7 +117,7 @@ class ProgressReporter:
 
         # Initialize progress display
         if self.show_progress:
-            self.progress = Progress(
+            self.progress: Progress | None = Progress(
                 SpinnerColumn(),
                 TextColumn("[progress.description]{task.description}"),
                 BarColumn(),

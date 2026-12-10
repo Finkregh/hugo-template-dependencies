@@ -70,14 +70,14 @@ class HugoDependencyGraph(GraphBase):
         """Get user-friendly display name for a template source.
 
         Args:
-            source: Source identifier (local, module path, or replacement path)
+            source: Source identifier (builtin, module path, or replacement path)
 
         Returns:
             User-friendly display name for the source
 
         """
-        if source == "local":
-            return "Local Templates"
+        if source == "builtin":
+            return "Builtin Templates"
         if source == "unknown":
             return "Unknown Source"
         if source in self.replacement_mappings:
@@ -303,11 +303,11 @@ class HugoDependencyGraph(GraphBase):
         if not self.has_cycles():
             return []
 
-        cycles = []
+        cycles: list = []
         try:
             # Use NetworkX cycle detection
             cycles.extend(list(cycle) for cycle in nx.simple_cycles(self.graph))
-        except (nx.NetworkXError, ValueError, RuntimeError):
+        except nx.NetworkXError, ValueError, RuntimeError:
             # Fallback: manual cycle detection for directed graph issues
             cycles = self._detect_cycles_manually()
 
@@ -377,7 +377,7 @@ class HugoTemplate:
     content: str | None = None
     dependencies: list[Any] | None = None
     source: str = (
-        "local"  # Source: "local" or module path like "golang.foundata.com/hugo-theme-dev"
+        "builtin"  # Source: "builtin" or module path like "golang.foundata.com/hugo-theme-dev"
     )
 
     @property
@@ -412,7 +412,7 @@ class HugoTemplate:
                 return "/".join(relative_parts)
             # File not in layouts, return relative path from project root
             return str(self.file_path)
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             # Fallback to current behavior for edge cases
             return self.file_path.name
 

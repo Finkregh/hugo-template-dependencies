@@ -10,10 +10,29 @@ from __future__ import annotations
 import shutil
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 
 from hugo_template_dependencies.graph.base import GraphBase
+
+if TYPE_CHECKING:
+    from pyfakefs.fake_filesystem import FakeFilesystem
+    from pytest_subprocess import FakeProcess
+
+
+@pytest.fixture
+def fake_process(fp: FakeProcess) -> FakeProcess:
+    """Longer form of fp (FakeProcess)."""
+    return fp
+
+
+@pytest.fixture
+def fake_filesystem(
+    fs: FakeFilesystem,
+) -> FakeFilesystem:  # pylint:disable=invalid-name
+    """Longer form of fs (FakeFilesystem)."""
+    return fs
 
 
 class MockGraph(GraphBase):
