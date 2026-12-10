@@ -1,4 +1,5 @@
 """Integration tests for core pipeline functionality."""
+
 import json
 import shutil
 import tempfile

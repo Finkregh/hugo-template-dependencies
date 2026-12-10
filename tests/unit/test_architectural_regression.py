@@ -120,13 +120,17 @@ class TestArchitecturalFixes(unittest.TestCase):
         # Test direct node data access
         for node_id, node_data in self.graph.graph.nodes(data=True):
             assert node_data is not None, f"Node {node_id} should have data"
-            assert "source" in node_data, f"Node {node_id} should have source information"
+            assert (
+                "source" in node_data
+            ), f"Node {node_id} should have source information"
 
             # Test sanitized ID creation with proper node data
             sanitized_id = formatter._sanitize_id(node_id, node_data)
 
             # Should not produce broken IDs like "___"
-            assert "___" not in sanitized_id, f"Sanitized ID should not contain '___': {sanitized_id}"
+            assert (
+                "___" not in sanitized_id
+            ), f"Sanitized ID should not contain '___': {sanitized_id}"
 
             # Builtin templates should have builtin_ prefix
             if node_data["source"] == "builtin":
@@ -176,10 +180,16 @@ class TestArchitecturalFixes(unittest.TestCase):
                     ), f"Should find {len(expected)} partials in: {content}"
                     actual_targets = [dep["target"] for dep in partial_deps]
                     for exp_target in expected:
-                        assert exp_target in actual_targets, f"Should find target '{exp_target}' in: {content}"
+                        assert (
+                            exp_target in actual_targets
+                        ), f"Should find target '{exp_target}' in: {content}"
                 else:
-                    assert len(partial_deps) == 1, f"Should find 1 partial in: {content}"
-                    assert partial_deps[0]["target"] == expected, f"Target should be '{expected}' in: {content}"
+                    assert (
+                        len(partial_deps) == 1
+                    ), f"Should find 1 partial in: {content}"
+                    assert (
+                        partial_deps[0]["target"] == expected
+                    ), f"Target should be '{expected}' in: {content}"
 
     def test_regression_complex_assignment_edge_cases(self) -> None:
         """Additional regression test for complex assignment patterns that could break."""
@@ -201,7 +211,9 @@ class TestArchitecturalFixes(unittest.TestCase):
                 partial_deps = [dep for dep in dependencies if dep["type"] == "partial"]
 
                 # Should find at least one partial in each case
-                assert len(partial_deps) > 0, f"Should find at least 1 partial in edge case: {content}"
+                assert (
+                    len(partial_deps) > 0
+                ), f"Should find at least 1 partial in edge case: {content}"
 
                 # All found partials should have valid targets
                 for dep in partial_deps:
@@ -317,9 +329,14 @@ class TestArchitecturalFixes(unittest.TestCase):
         for edge in formatted_edges:
             if "yearly_frequency" in edge:
                 # Should connect to other module templates and builtin template
-                assert any(target in edge for target in ["day_names_resolver", "interval_formatter", "builtin_"]), (
-                    f"yearly_frequency edge should connect to expected targets: {edge}"
-                )
+                assert any(
+                    target in edge
+                    for target in [
+                        "day_names_resolver",
+                        "interval_formatter",
+                        "builtin_",
+                    ]
+                ), f"yearly_frequency edge should connect to expected targets: {edge}"
 
     def test_regression_duplicate_resolution_prevention(self) -> None:
         """Regression Test for Issue #3: Duplicate dependency resolution loop.
@@ -361,9 +378,15 @@ class TestArchitecturalFixes(unittest.TestCase):
             return original_add(*args, **kwargs)
 
         # Mock with proper typing
-        with patch.object(self.graph, "add_include_dependency", side_effect=counting_add):
+        with patch.object(
+            self.graph,
+            "add_include_dependency",
+            side_effect=counting_add,
+        ):
             # Parse dependencies
-            content_str = str(source_template.content) if source_template.content else ""
+            content_str = (
+                str(source_template.content) if source_template.content else ""
+            )
             dependencies = self.parser.extract_dependencies(content_str)
 
             # Simulate dependency resolution (what CLI does)
@@ -378,7 +401,9 @@ class TestArchitecturalFixes(unittest.TestCase):
                     )
 
         # Should be called exactly once per dependency (no duplicate resolution)
-        assert call_count == 1, "add_include_dependency should be called exactly once per dependency"
+        assert (
+            call_count == 1
+        ), "add_include_dependency should be called exactly once per dependency"
 
         # Verify the edge was created properly
         edges = list(self.graph.graph.edges())

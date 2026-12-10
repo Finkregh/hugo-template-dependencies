@@ -21,7 +21,9 @@ class TestCLIHelpers:
         """Test write_output function with file output."""
         # Create temporary files
         with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".json", delete=False,
+            mode="w",
+            suffix=".json",
+            delete=False,
         ) as output_file:
             output_path = Path(output_file.name)
 
@@ -287,7 +289,9 @@ class TestCLIHelpers:
 
             # Use file output to avoid stdout capture complexity
             with tempfile.NamedTemporaryFile(
-                mode="w", suffix=".json", delete=False,
+                mode="w",
+                suffix=".json",
+                delete=False,
             ) as output_file:
                 output_path = Path(output_file.name)
 
@@ -385,7 +389,9 @@ class TestCLIHelpers:
     @patch("sys.stdout", new_callable=StringIO)
     @patch("sys.stderr", new_callable=StringIO)
     def test_status_vs_content_routing(
-        self, mock_stderr: StringIO, mock_stdout: StringIO,
+        self,
+        mock_stderr: StringIO,
+        mock_stdout: StringIO,
     ) -> None:
         """Test that status messages go to stderr and content to stdout when no output file."""
         from hugo_template_dependencies.cli import analyze
@@ -417,7 +423,7 @@ class TestCLIHelpers:
             )
 
             stdout_content = mock_stdout.getvalue()
-            stderr_content = mock_stderr.getvalue()
+            mock_stderr.getvalue()
 
             # Content (JSON) should go to stdout
             assert len(stdout_content) > 0, "JSON content should go to stdout"

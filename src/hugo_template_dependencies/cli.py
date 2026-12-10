@@ -129,7 +129,7 @@ def _build_block_lookup(parsed_templates: dict) -> dict:
 
 
 @app.command()
-def analyze(  # noqa: PLR0912, PLR0915, PLR0913
+def analyze(  # noqa: PLR0912, PLR0915
     project_path: Path = typer.Argument(
         default_factory=Path.cwd,
         help="Path to Hugo project directory (defaults to current directory)",
@@ -275,7 +275,7 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                     progress_reporter.update_subtask("modules", i + 1, len(modules))
                     module_templates = module_resolver.discover_module_templates(module)
                     templates.extend(module_templates)
-                except (OSError, ValueError) as e:  # noqa: PERF203
+                except (OSError, ValueError) as e:
                     error_handler.handle_dependency_resolution_error(
                         source_file=project_path,
                         target_dependency=str(module),
@@ -540,7 +540,8 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             if builtin_template.category == "partials"
                                             else (
                                                 TemplateType.SHORTCODE
-                                                if builtin_template.category == "shortcodes"
+                                                if builtin_template.category
+                                                == "shortcodes"
                                                 else TemplateType.TEMPLATE
                                             )
                                         )
@@ -738,7 +739,8 @@ def analyze(  # noqa: PLR0912, PLR0915, PLR0913
                                             if builtin_template.category == "partials"
                                             else (
                                                 TemplateType.SHORTCODE
-                                                if builtin_template.category == "shortcodes"
+                                                if builtin_template.category
+                                                == "shortcodes"
                                                 else TemplateType.TEMPLATE
                                             )
                                         )

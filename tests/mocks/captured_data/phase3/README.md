@@ -130,6 +130,7 @@ Each stdout file contains the complete Hugo configuration in TOML format, includ
 ```python
 from pathlib import Path
 
+
 def test_with_hugo_config(fake_process: FakeProcess) -> None:
     """Test using captured Hugo config output."""
     # Load REAL captured data
@@ -137,7 +138,7 @@ def test_with_hugo_config(fake_process: FakeProcess) -> None:
     hugo_stdout = (capture_dir / "phase3_real_world_complex_stdout.txt").read_text()
     hugo_stderr = (capture_dir / "phase3_real_world_complex_stderr.txt").read_text()
     hugo_exitcode = int((capture_dir / "phase3_real_world_complex_exitcode.txt").read_text().strip())
-    
+
     # Register with fake_process
     fake_process.register(
         ["hugo", "config"],
@@ -145,7 +146,7 @@ def test_with_hugo_config(fake_process: FakeProcess) -> None:
         stderr=hugo_stderr,
         returncode=hugo_exitcode,
     )
-    
+
     # Run test...
 ```
 

@@ -14,7 +14,7 @@ from hugo_template_dependencies.graph.hugo_graph import HugoTemplate, TemplateTy
 class TestBuiltinTemplates:
     """Test builtin template lookup and resolution."""
 
-    def test_get_template_by_name_twitter_cards(self):
+    def test_get_template_by_name_twitter_cards(self) -> None:
         """Test that twitter_cards.html is found in builtin templates."""
         template = get_template_by_name("twitter_cards.html")
         assert template is not None
@@ -22,7 +22,7 @@ class TestBuiltinTemplates:
         assert template.path == "_partials/twitter_cards.html"
         assert template.category == "partials"
 
-    def test_get_template_by_name_schema(self):
+    def test_get_template_by_name_schema(self) -> None:
         """Test that schema.html is found in builtin templates."""
         template = get_template_by_name("schema.html")
         assert template is not None
@@ -30,7 +30,7 @@ class TestBuiltinTemplates:
         assert template.path == "_partials/schema.html"
         assert template.category == "partials"
 
-    def test_get_template_by_name_opengraph(self):
+    def test_get_template_by_name_opengraph(self) -> None:
         """Test that opengraph.html is found in builtin templates."""
         template = get_template_by_name("opengraph.html")
         assert template is not None
@@ -38,19 +38,19 @@ class TestBuiltinTemplates:
         assert template.path == "_partials/opengraph.html"
         assert template.category == "partials"
 
-    def test_get_template_by_name_legacy_alias(self):
+    def test_get_template_by_name_legacy_alias(self) -> None:
         """Test that legacy _internal aliases still work."""
         template = get_template_by_name("_internal/twitter_cards.html")
         assert template is not None
         assert template.name == "twitter_cards.html"
         assert "_internal/twitter_cards.html" in template.legacy_aliases
 
-    def test_get_template_by_name_not_found(self):
+    def test_get_template_by_name_not_found(self) -> None:
         """Test that non-existent templates return None."""
         template = get_template_by_name("nonexistent.html")
         assert template is None
 
-    def test_get_builtin_templates_partials(self):
+    def test_get_builtin_templates_partials(self) -> None:
         """Test filtering builtin templates by category."""
         partials = get_builtin_templates("partials")
         assert len(partials) > 0
@@ -61,13 +61,13 @@ class TestBuiltinTemplates:
         assert "schema.html" in partial_names
         assert "opengraph.html" in partial_names
 
-    def test_get_builtin_templates_shortcodes(self):
+    def test_get_builtin_templates_shortcodes(self) -> None:
         """Test filtering builtin templates by shortcodes category."""
         shortcodes = get_builtin_templates("shortcodes")
         assert len(shortcodes) > 0
         assert all(t.category == "shortcodes" for t in shortcodes)
 
-    def test_get_builtin_templates_all(self):
+    def test_get_builtin_templates_all(self) -> None:
         """Test getting all builtin templates."""
         all_templates = get_builtin_templates()
         assert len(all_templates) > 0
@@ -80,7 +80,7 @@ class TestBuiltinTemplates:
 class TestBuiltinTemplateIntegration:
     """Test builtin template integration with HugoTemplate."""
 
-    def test_create_builtin_placeholder_partial(self):
+    def test_create_builtin_placeholder_partial(self) -> None:
         """Test creating a builtin template placeholder for a partial."""
         builtin_info = get_template_by_name("twitter_cards.html")
         assert builtin_info is not None
@@ -106,7 +106,7 @@ class TestBuiltinTemplateIntegration:
         assert placeholder.source == "builtin"
         assert "<builtin>/_partials/twitter_cards.html" in str(placeholder.file_path)
 
-    def test_create_builtin_placeholder_shortcode(self):
+    def test_create_builtin_placeholder_shortcode(self) -> None:
         """Test creating a builtin template placeholder for a shortcode."""
         builtin_info = get_template_by_name("figure.html")
         assert builtin_info is not None
@@ -132,7 +132,7 @@ class TestBuiltinTemplateIntegration:
         assert placeholder.source == "builtin"
         assert "<builtin>/_shortcodes/figure.html" in str(placeholder.file_path)
 
-    def test_builtin_template_node_id(self):
+    def test_builtin_template_node_id(self) -> None:
         """Test that builtin templates have proper node IDs."""
         builtin_info = get_template_by_name("schema.html")
         assert builtin_info is not None

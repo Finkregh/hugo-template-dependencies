@@ -227,13 +227,13 @@ class DependencyResolutionError(HugoAnalysisError):
     def _generate_dependency_suggestions(
         self,
         target_dependency: str | None,
-        context: dict[str, Any] | None,
+        _context: dict[str, Any] | None,
     ) -> list[str]:
         """Generate specific suggestions based on the dependency type.
 
         Args:
             target_dependency: Target dependency that couldn't be resolved
-            context: Additional context information
+            _context: Additional context information (reserved for future use)
 
         Returns:
             List of specific suggestions
@@ -321,7 +321,11 @@ class FileAccessError(HugoAnalysisError):
         super().__init__(
             message=message,
             severity=ErrorSeverity.ERROR,
-            context=({**context, "operation": operation} if context else {"operation": operation}),
+            context=(
+                {**context, "operation": operation}
+                if context
+                else {"operation": operation}
+            ),
             suggestions=suggestions,
             file_path=file_path,
         )
@@ -363,7 +367,12 @@ class ConfigurationError(HugoAnalysisError):
 class ErrorHandler:
     """Enhanced error handler with logging and user-friendly output."""
 
-    def __init__(self, console: Console | None = None, verbose: bool = False) -> None:
+    def __init__(
+        self,
+        console: Console | None = None,
+        *,
+        verbose: bool = False,
+    ) -> None:
         """Initialize error handler.
 
         Args:
@@ -377,10 +386,10 @@ class ErrorHandler:
         self.warning_count = 0
 
         # Setup logging
-        self._setup_logging(verbose)
+        self._setup_logging(verbose=verbose)
 
-    def _setup_logging(self, verbose: bool) -> None:
-        """Setup logging configuration.
+    def _setup_logging(self, *, verbose: bool) -> None:
+        """Configure logging settings.
 
         Args:
             verbose: Whether to enable verbose logging
@@ -398,7 +407,7 @@ class ErrorHandler:
 
         self.logger = logging.getLogger(__name__)
 
-    def handle_error(self, error: HugoAnalysisError, recover: bool = True) -> bool:
+    def handle_error(self, error: HugoAnalysisError, *, recover: bool = True) -> bool:
         """Handle an error with appropriate logging and user output.
 
         Args:

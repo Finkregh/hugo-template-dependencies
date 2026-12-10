@@ -52,7 +52,9 @@ class HugoDependencyGraph(GraphBase):
         super().__init__()
         self.templates: dict[str, HugoTemplate] = {}
         self.modules: dict[str, HugoModule] = {}
-        self.replacement_mappings: dict[str, str] = {}  # replacement_path -> original_module
+        self.replacement_mappings: dict[str, str] = (
+            {}
+        )  # replacement_path -> original_module
 
     def set_replacement_mappings(self, replacements: dict[str, str]) -> None:
         """Store Hugo module replacement mappings for display purposes.
@@ -253,7 +255,11 @@ class HugoDependencyGraph(GraphBase):
             List of HugoTemplate objects matching specified type
 
         """
-        return [template for template in self.templates.values() if template.template_type.value == template_type]
+        return [
+            template
+            for template in self.templates.values()
+            if template.template_type.value == template_type
+        ]
 
     def get_template_dependency_chain(self, start_template: str) -> list[str]:
         """Get dependency chain starting from a specific template.
@@ -301,7 +307,7 @@ class HugoDependencyGraph(GraphBase):
         try:
             # Use NetworkX cycle detection
             cycles.extend(list(cycle) for cycle in nx.simple_cycles(self.graph))
-        except (nx.NetworkXError, ValueError, RuntimeError):
+        except nx.NetworkXError, ValueError, RuntimeError:
             # Fallback: manual cycle detection for directed graph issues
             cycles = self._detect_cycles_manually()
 
@@ -370,7 +376,9 @@ class HugoTemplate:
     template_type: TemplateType
     content: str | None = None
     dependencies: list[Any] | None = None
-    source: str = "builtin"  # Source: "builtin" or module path like "golang.foundata.com/hugo-theme-dev"
+    source: str = (
+        "builtin"  # Source: "builtin" or module path like "golang.foundata.com/hugo-theme-dev"
+    )
 
     @property
     def node_id(self) -> str:
@@ -404,7 +412,7 @@ class HugoTemplate:
                 return "/".join(relative_parts)
             # File not in layouts, return relative path from project root
             return str(self.file_path)
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             # Fallback to current behavior for edge cases
             return self.file_path.name
 

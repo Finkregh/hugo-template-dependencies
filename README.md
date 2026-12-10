@@ -409,7 +409,7 @@ all_templates = get_builtin_templates()
 
 # Get templates by category
 partials = get_builtin_templates("partials")
-shortcodes = get_builtin_templates("shortcodes") 
+shortcodes = get_builtin_templates("shortcodes")
 markup = get_builtin_templates("markup")
 
 # Find specific template (works with legacy names too)
@@ -464,8 +464,8 @@ legacy_style = get_template_by_name("_internal/disqus.html")
 
 # Template object includes both current and legacy names:
 template = get_template_by_name("disqus.html")
-print(f"Current: {template.name}")              # "disqus.html"  
-print(f"Legacy: {template.legacy_aliases}")     # ["_internal/disqus.html"]
+print(f"Current: {template.name}")  # "disqus.html"
+print(f"Legacy: {template.legacy_aliases}")  # ["_internal/disqus.html"]
 ```
 
 This reference helps with:

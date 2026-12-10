@@ -186,9 +186,7 @@ class TestHugoConfigParserModuleResolution:
             cache_base.mkdir(parents=True)
 
             # Put a different version in the cache
-            other_dir = (
-                cache_base / "github.com" / "user" / "theme@v2.0.0"
-            )
+            other_dir = cache_base / "github.com" / "user" / "theme@v2.0.0"
             other_dir.mkdir(parents=True)
 
             # v1.0.0 is semver and not found — should NOT fall back to v2.0.0

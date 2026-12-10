@@ -611,7 +611,11 @@ class TestMermaidFormatter:
         # Should not have edges (no "-->" markers in node definitions)
         # Count only actual edge lines, not node definitions that might contain arrows
         lines = result.split("\n")
-        edge_lines = [line.strip() for line in lines if "-->" in line and not line.strip().startswith("//")]
+        edge_lines = [
+            line.strip()
+            for line in lines
+            if "-->" in line and not line.strip().startswith("//")
+        ]
         # Filter out lines that are node definitions (contain brackets after arrow)
         actual_edges = [line for line in edge_lines if '"' not in line.split("-->")[0]]
         assert len(actual_edges) == 0

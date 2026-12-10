@@ -147,7 +147,7 @@ class MermaidFormatter:
                     source_display = self.graph.get_display_name_for_source(source)
                 else:
                     raise TypeError  # Use fallback
-            except (AttributeError, ImportError):
+            except AttributeError, ImportError:
                 # Fallback for graphs without replacement support
                 if source == "builtin":
                     source_display = "Builtin Templates"
@@ -170,7 +170,7 @@ class MermaidFormatter:
                         subgraph_id = self._sanitize_id(source, None)
                 else:
                     subgraph_id = self._sanitize_id(f"source_{source}", None)
-            except (AttributeError, ImportError):
+            except AttributeError, ImportError:
                 subgraph_id = self._sanitize_id(f"source_{source}", None)
             subgraphs.append(f'    subgraph {subgraph_id} ["{source_display}"]')
 
@@ -336,14 +336,16 @@ class MermaidFormatter:
                 layouts_index = parts.index("layouts")
                 # Get path relative to layouts directory
                 relative_parts = parts[layouts_index + 1 :]
-                meaningful_path = "/".join(relative_parts) if relative_parts else path_obj.name
+                meaningful_path = (
+                    "/".join(relative_parts) if relative_parts else path_obj.name
+                )
             # Fallback: use just the filename with parent directory for context
             elif len(parts) >= 2:  # noqa: PLR2004
                 meaningful_path = f"{parts[-2]}/{parts[-1]}"
             else:
                 meaningful_path = path_obj.name
 
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             meaningful_path = node_id
 
         # Ensure we have a meaningful path
@@ -354,7 +356,11 @@ class MermaidFormatter:
         if "." in meaningful_path:
             path_obj = Path(meaningful_path)
             # Reconstruct path: parent parts + stem (filename without extension)
-            meaningful_path = str(path_obj.parent / path_obj.stem) if path_obj.parent != Path() else path_obj.stem
+            meaningful_path = (
+                str(path_obj.parent / path_obj.stem)
+                if path_obj.parent != Path()
+                else path_obj.stem
+            )
 
         # Replace path separators and problematic characters
         sanitized_path = meaningful_path.replace("/", "_").replace("\\", "_")

@@ -596,7 +596,9 @@ class DOTFormatter:
         if node_id.startswith("module:"):
             module_path = node_id[7:]  # Remove "module:" prefix
             # Extract module name (last part of path)
-            module_name = module_path.split("/")[-1] if "/" in module_path else module_path
+            module_name = (
+                module_path.split("/")[-1] if "/" in module_path else module_path
+            )
             # Sanitize module name
             sanitized = module_name.replace("-", "_").replace(".", "_")
             return f"mod_{sanitized}"
@@ -624,7 +626,7 @@ class DOTFormatter:
                             module_name = display_name[8:]  # Remove "Module: " prefix
                         else:
                             module_name = source
-                    except (AttributeError, KeyError, TypeError):
+                    except AttributeError, KeyError, TypeError:
                         # Fallback if method fails or returns unexpected type
                         module_name = source
                 # Fallback: extract from source path
@@ -650,14 +652,16 @@ class DOTFormatter:
                 layouts_index = parts.index("layouts")
                 # Get path relative to layouts directory
                 relative_parts = parts[layouts_index + 1 :]
-                meaningful_path = "/".join(relative_parts) if relative_parts else path_obj.name
+                meaningful_path = (
+                    "/".join(relative_parts) if relative_parts else path_obj.name
+                )
             # Fallback: use just the filename with parent directory for context
             elif len(parts) >= 2:  # noqa: PLR2004
                 meaningful_path = f"{parts[-2]}/{parts[-1]}"
             else:
                 meaningful_path = path_obj.name
 
-        except (ValueError, IndexError):
+        except ValueError, IndexError:
             meaningful_path = node_id
 
         # Ensure we have a meaningful path
@@ -668,12 +672,18 @@ class DOTFormatter:
         if "." in meaningful_path:
             path_obj = Path(meaningful_path)
             # Reconstruct path: parent parts + stem (filename without extension)
-            meaningful_path = str(path_obj.parent / path_obj.stem) if path_obj.parent != Path() else path_obj.stem
+            meaningful_path = (
+                str(path_obj.parent / path_obj.stem)
+                if path_obj.parent != Path()
+                else path_obj.stem
+            )
 
         # Replace path separators and problematic characters while preserving directory structure
         sanitized_path = meaningful_path.replace("/", "_").replace("\\", "_")
         sanitized_path = sanitized_path.replace(".", "_").replace("-", "_")
-        sanitized_path = sanitized_path.replace(" ", "_").replace("(", "").replace(")", "")
+        sanitized_path = (
+            sanitized_path.replace(" ", "_").replace("(", "").replace(")", "")
+        )
         sanitized_path = sanitized_path.replace(":", "_").replace("@", "_")
 
         # Handle leading underscores from paths like "_partials/file"
@@ -690,7 +700,9 @@ class DOTFormatter:
             full_id = f"{source_prefix}_node_{hash(node_id) % 10000}"
 
         # Ensure it starts with a letter or underscore
-        elif (full_id and full_id[0].isdigit()) or (starts_with_dash and full_id.startswith("_")):
+        elif (full_id and full_id[0].isdigit()) or (
+            starts_with_dash and full_id.startswith("_")
+        ):
             full_id = f"n_{full_id}"
 
         return full_id

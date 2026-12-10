@@ -254,9 +254,14 @@ class TestJSONFormatter:
     ) -> None:
         """Test saving with validation failure."""
         # Mock the format method to return invalid JSON
-        with patch.object(
-            json_formatter, "format_detailed", return_value="{invalid json",
-        ), tempfile.TemporaryDirectory() as temp_dir:
+        with (
+            patch.object(
+                json_formatter,
+                "format_detailed",
+                return_value="{invalid json",
+            ),
+            tempfile.TemporaryDirectory() as temp_dir,
+        ):
             file_path = Path(temp_dir) / "output.json"
 
             with pytest.raises(ValueError, match="Generated JSON is invalid"):

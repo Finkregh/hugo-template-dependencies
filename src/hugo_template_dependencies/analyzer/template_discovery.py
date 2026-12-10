@@ -44,7 +44,12 @@ class TemplateDiscovery:
         }
         self.config_parser = HugoConfigParser()
 
-    def discover_templates(self, project_path: Path, *, include_themes: bool = True) -> list[HugoTemplate]:
+    def discover_templates(
+        self,
+        project_path: Path,
+        *,
+        include_themes: bool = True,
+    ) -> list[HugoTemplate]:
         """Discover all template files in a Hugo project.
 
         Args:
@@ -115,9 +120,15 @@ class TemplateDiscovery:
         for theme_name in themes:
             theme_path = themes_path / theme_name
             if theme_path.exists():
-                theme_layout_templates = self._discover_from_layouts_dir(theme_path / "layouts")
+                theme_layout_templates = self._discover_from_layouts_dir(
+                    theme_path / "layouts",
+                )
                 theme_templates.extend(theme_layout_templates)
-                logger.debug("Found %s templates in theme '%s'", len(theme_layout_templates), theme_name)
+                logger.debug(
+                    "Found %s templates in theme '%s'",
+                    len(theme_layout_templates),
+                    theme_name,
+                )
             else:
                 logger.warning("Theme directory not found: %s", theme_path)
 
@@ -141,7 +152,10 @@ class TemplateDiscovery:
 
         # Discover all template files
         for template_file in layouts_path.rglob("*"):
-            if template_file.is_file() and template_file.suffix in self.template_extensions:
+            if (
+                template_file.is_file()
+                and template_file.suffix in self.template_extensions
+            ):
                 template = HugoTemplate(
                     file_path=template_file,
                     template_type=HugoTemplateParser.determine_template_type(

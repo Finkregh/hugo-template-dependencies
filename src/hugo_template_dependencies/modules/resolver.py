@@ -120,7 +120,11 @@ class HugoModuleResolver:
             logger.debug("Module import missing 'path' field")
             return None
 
-        logger.debug("Resolving module import: %s (version: %s)", path, version or "none")
+        logger.debug(
+            "Resolving module import: %s (version: %s)",
+            path,
+            version or "none",
+        )
 
         # Resolve using config parser with replacements
         resolved_path = self.config_parser.resolve_module_path(
@@ -182,7 +186,10 @@ class HugoModuleResolver:
         # Discover templates in module layouts
         templates = []
         template_files = list(layouts_path.rglob("*"))
-        logger.debug("  Found %s files/dirs in layouts (recursive)", len(template_files))
+        logger.debug(
+            "  Found %s files/dirs in layouts (recursive)",
+            len(template_files),
+        )
 
         for template_file in template_files:
             if template_file.is_file() and template_file.suffix in {
