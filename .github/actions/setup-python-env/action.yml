@@ -9,7 +9,7 @@ inputs:
   uv-version:
     description: "uv version to use"
     required: true
-    default: "0.9.21"
+    default: "0.13.10"
 
 runs:
   using: "composite"
@@ -26,5 +26,9 @@ runs:
         cache-suffix: ${{ matrix.python-version }}
 
     - name: Install Python dependencies
+      # The calling job exports UV_PYTHON, which outranks .python-version for
+      # both the venv and uv's isolated build environments. Do not remove it:
+      # an old uv resolves e.g. "3.15" to a pre-release build (3.15.0a3) that
+      # lacks builtins.sentinel and breaks packaging>=26.4.
       run: uv sync --frozen
       shell: bash
